@@ -1,0 +1,10 @@
+# Data never goes in the repo. The folder is kept so .gitkeep can be tracked.
+/data/*
+!/data/.gitkeep
+!/data/online_sales_0266.zip
+
+.venv/
+.env
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
