@@ -4,7 +4,8 @@ Usage: python3 -I select_for_labeling.py COMMENTS.jsonl OUT_DIR [--n 300] [--pil
 
 Steps: clean text, cluster near-duplicate (template) comments, draw a stratified sample of
 distinct texts (one per cluster, so no family spans two splits), then assign train/dev/test,
-the pilot, primary readers and second readers following the team workflow sheet. Template
+the pilot, primary readers and second readers following the team workflow sheet, and write
+a pilot sheet and a main sheet per person. Template
 clusters are written once for a single label that applies to every member. The keyword
 patterns only help find candidates from rare groups to sample; they are not labels.
 """
@@ -24,6 +25,7 @@ LABEL_COLUMNS = ["stance", "arguments", "arguments_evidence", "roles", "roles_ev
 PEOPLE = ["beks", "dontavious", "david"]  # the second reader of PEOPLE[i] is PEOPLE[(i + 1) % 3]
 BATCHES = [("main1", 15, 5), ("main2", 40, 10), ("main3", 35, 5)]  # name, primary and second reads per person
 BATCH_ORDER = ["pilot"] + [name for name, _, _ in BATCHES]
+PARTS = {"pilot": ["pilot"], "main": [name for name, _, _ in BATCHES]}  # one sheet per part, so the pilot can be shared first
 STRATUM_CAP = {"organization": 60, "rare_candidate": 80}
 
 SELF = r"(i am|i'm|i was|as|retired|former|served as|i work as)\s+(an? |the )?(retired |former |active |veteran |licensed )?"
@@ -186,10 +188,12 @@ def main():
                  for r in chosen for role in ("primary", "second") if r[role] == person]
         rng.shuffle(sheet)
         sheet.sort(key=lambda r: BATCH_ORDER.index(r["batch"]))
-        write_csv(os.path.join(args.out_dir, f"labeler_{person}.csv"), sheet,
-                  ["comment_id", "batch", "role", "text"] + LABEL_COLUMNS)
-        print(f"{person}: {sum(r['role'] == 'primary' for r in sheet)} primary, "
-              f"{sum(r['role'] == 'second' for r in sheet)} second")
+        for part, batches in PARTS.items():
+            part_rows = [r for r in sheet if r["batch"] in batches]
+            write_csv(os.path.join(args.out_dir, f"labeler_{person}_{part}.csv"), part_rows,
+                      ["comment_id", "batch", "role", "text"] + LABEL_COLUMNS)
+            print(f"{person} {part}: {sum(r['role'] == 'primary' for r in part_rows)} primary, "
+                  f"{sum(r['role'] == 'second' for r in part_rows)} second")
     write_csv(os.path.join(args.out_dir, "assignments.csv"), chosen,
               ["comment_id", "cluster", "cluster_size", "stratum", "rare_hits", "organization", "split", "pilot",
                "primary", "primary_batch", "second", "second_batch", "weight"])

@@ -53,9 +53,16 @@ def test_only_pilot_and_test_texts_get_a_second_reader_who_is_the_next_person(ou
             assert r["second"] == sel.PEOPLE[(sel.PEOPLE.index(r["primary"]) + 1) % 3]
 
 
-def test_sheets_hold_100_primary_and_30_second_reads_with_no_overlap_or_labels(out):
+def read_sheets(out, person):
+    return {part: read(out / f"labeler_{person}_{part}.csv") for part in sel.PARTS}
+
+
+def test_pilot_and_main_sheets_hold_100_primary_and_30_second_reads_with_no_overlap_or_labels(out):
     for person in sel.PEOPLE:
-        sheet = read(out / f"labeler_{person}.csv")
+        sheets = read_sheets(out, person)
+        assert {r["batch"] for r in sheets["pilot"]} == {"pilot"}
+        assert "pilot" not in {r["batch"] for r in sheets["main"]}
+        sheet = sheets["pilot"] + sheets["main"]
         assert Counter(r["role"] for r in sheet) == {"primary": 100, "second": 30}
         primary = {r["comment_id"] for r in sheet if r["role"] == "primary"}
         assert not primary & {r["comment_id"] for r in sheet if r["role"] == "second"}
@@ -65,7 +72,7 @@ def test_sheets_hold_100_primary_and_30_second_reads_with_no_overlap_or_labels(o
 def test_first_main_batch_primary_reads_are_test_texts(out):
     split = {r["comment_id"]: r["split"] for r in read(out / "assignments.csv")}
     for person in sel.PEOPLE:
-        batch = [r for r in read(out / f"labeler_{person}.csv") if r["batch"] == "main1" and r["role"] == "primary"]
+        batch = [r for r in read_sheets(out, person)["main"] if r["batch"] == "main1" and r["role"] == "primary"]
         assert {split[r["comment_id"]] for r in batch} == {"test"}
 
 
