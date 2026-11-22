@@ -2,26 +2,40 @@
 
 Usage: python3 -I select_for_labeling.py COMMENTS.jsonl OUT_DIR [--n 300] [--pilot 30] [--test 60] [--seed 0]
 
-Steps: clean text, cluster near-duplicate (template) comments, draw a stratified sample of
-distinct texts (one per cluster, so no family spans two splits), then assign train/dev/test,
-the pilot, primary readers and second readers following the team workflow sheet, and write
-a pilot sheet and a main sheet per person. Template
+Steps: clean text, cluster near-duplicate (template) comments, group reworded campaign
+letters, draw a stratified sample of distinct texts (one per cluster, so no family spans two
+splits), then assign train/dev/test, the pilot, primary readers and second readers following
+the team workflow sheet, and write a pilot sheet and a main sheet per person. Template
 clusters are written once for a single label that applies to every member. The keyword
 patterns only help find candidates from rare groups to sample; they are not labels.
+
+Families are found in two passes (codebook section 6). Pass 1 joins copy-paste near-duplicates
+by 5-word shingle overlap. Pass 2 joins reworded versions of one letter, such as the privacy
+letters received on 2026-08-05, which share most of their words but few 5-word runs. It links
+texts of similar length by word-level TF-IDF cosine, with a lower bar for texts received the
+same day, then joins one campaign's groups across days when their average wording matches.
+reworded_families.csv lists what pass 2 joined so the groups can be checked by hand.
 """
 import argparse
 import csv
 import html
 import json
+import math
 import os
 import random
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 TEMPLATE_MIN = 5       # near-duplicate clusters at least this big count as templates
-JACCARD = 0.7          # shingle overlap that puts two comments in one cluster
+JACCARD = 0.6          # shingle overlap that puts two comments in one cluster (codebook pass 1)
 MIN_WORDS = 15         # shorter comments carry too little to label
-LABEL_COLUMNS = ["stance", "arguments", "arguments_evidence", "roles", "roles_evidence", "notes"]
+REWORDED_COSINE = 0.3  # word-level cosine that links two texts received the same day (pass 2)
+ANY_DAY_COSINE = 0.6   # word-level cosine that links two texts received on any days
+REWORDED_LENGTH = 0.75  # the shorter of two linked texts has at least this share of the longer one's words
+CAMPAIGN_MIN = 5       # groups at least this big (in distinct texts) can join across days by average wording
+CAMPAIGN_COSINE = 0.6  # cosine between two groups' average wording that joins them across days
+LABEL_COLUMNS = ["stance", "arguments", "arguments_evidence", "professional_roles", "personal_roles",
+                 "demographics", "roles_evidence", "notes"]  # the 8 codebook fields
 PEOPLE = ["beks", "dontavious", "david"]  # the second reader of PEOPLE[i] is PEOPLE[(i + 1) % 3]
 BATCHES = [("main1", 15, 5), ("main2", 40, 10), ("main3", 35, 5)]  # name, primary and second reads per person
 BATCH_ORDER = ["pilot"] + [name for name, _, _ in BATCHES]
@@ -88,6 +102,102 @@ def cluster(rows):
             rows[row_index]["cluster"], rows[row_index]["cluster_size"] = find(i), sizes[find(i)]
 
 
+def words(text):
+    return re.sub(r"[^a-z0-9 ]", " ", text.lower()).split()
+
+
+def tfidf(docs):
+    """Unit-length TF-IDF vectors as dicts (log term frequency, only words in two or more docs)."""
+    df = Counter(w for d in docs for w in set(d))
+    out = []
+    for d in docs:
+        v = {w: (1 + math.log(c)) * math.log(len(docs) / df[w]) for w, c in Counter(d).items() if df[w] > 1}
+        norm = math.sqrt(sum(x * x for x in v.values())) or 1.0
+        out.append({w: x / norm for w, x in v.items()})
+    return out
+
+
+def cosine(a, b):
+    if len(a) > len(b):
+        a, b = b, a
+    return sum(x * b.get(w, 0.0) for w, x in a.items())
+
+
+def centroid(vecs):
+    total = Counter()
+    for v in vecs:
+        total.update(v)
+    norm = math.sqrt(sum(x * x for x in total.values())) or 1.0
+    return {w: x / norm for w, x in total.items()}
+
+
+def group_reworded(rows):
+    """Pass 2: join pass-1 families that are reworded versions of one letter.
+
+    Compares one text per family (texts under MIN_WORDS are left alone). Two families with
+    lengths within REWORDED_LENGTH are linked when their word-level cosine is at least
+    ANY_DAY_COSINE, or at least REWORDED_COSINE if they were received the same day. Texts from
+    two different named organizations are never linked. Groups of CAMPAIGN_MIN or more are then
+    joined across days when their average wording reaches CAMPAIGN_COSINE. Updates cluster and
+    cluster_size and returns one review row per family pass 2 changed.
+    """
+    first = {}
+    for r in rows:
+        first.setdefault(r["cluster"], r)
+    fams = [r for r in first.values() if len(r["text"].split()) >= MIN_WORDS]
+    toks = [words(r["text"]) for r in fams]
+    vecs = tfidf(toks)
+    parent = list(range(len(fams)))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for a in range(len(fams)):
+        for b in range(a + 1, len(fams)):
+            la, lb = len(toks[a]), len(toks[b])
+            if min(la, lb) / max(la, lb) < REWORDED_LENGTH:
+                continue
+            org_a, org_b = fams[a].get("organization"), fams[b].get("organization")
+            if org_a and org_b and org_a != org_b:
+                continue  # two named organizations are two authors, however alike their cover notes are
+            c = cosine(vecs[a], vecs[b])
+            day = fams[a].get("received")
+            same_day = bool(day) and day == fams[b].get("received")  # a missing date is unknown, not the same day
+            if c >= ANY_DAY_COSINE or (same_day and c >= REWORDED_COSINE):
+                parent[find(a)] = find(b)
+
+    groups = defaultdict(list)
+    for i in range(len(fams)):
+        groups[find(i)].append(i)
+    big = [m for m in groups.values() if len(m) >= CAMPAIGN_MIN]
+    cents = [centroid([vecs[i] for i in m]) for m in big]
+    for a in range(len(big)):
+        for b in range(a + 1, len(big)):
+            if cosine(cents[a], cents[b]) >= CAMPAIGN_COSINE:
+                parent[find(big[a][0])] = find(big[b][0])
+
+    new_id = {fams[i]["cluster"]: fams[find(i)]["cluster"] for i in range(len(fams))}
+    for r in rows:
+        r["cluster"] = new_id.get(r["cluster"], r["cluster"])
+    sizes = Counter(r["cluster"] for r in rows)
+    for r in rows:
+        r["cluster_size"] = sizes[r["cluster"]]
+
+    joined = defaultdict(list)
+    for i in range(len(fams)):
+        joined[fams[find(i)]["cluster"]].append(fams[i])
+    review = []
+    for cid, members in joined.items():
+        if len(members) > 1:
+            days = sorted({m.get("received", "") for m in members})
+            review.append({"cluster_id": cid, "families_joined": len(members), "cluster_size": sizes[cid],
+                           "received": ";".join(days), "text": members[0]["text"]})
+    return sorted(review, key=lambda x: -x["cluster_size"])
+
+
 def stratum(row):
     """Name the sampling stratum for a unique comment."""
     if row.get("organization"):
@@ -129,8 +239,9 @@ def main():
             except json.JSONDecodeError:
                 continue  # a file still being written can end mid-line
             rows.append({"comment_id": rec["id"], "organization": rec.get("organization"),
-                         "text": clean(rec.get("comment"))})
+                         "text": clean(rec.get("comment")), "received": (rec.get("receiveDate") or "")[:10]})
     cluster(rows)
+    reworded = group_reworded(rows)
 
     templates = [r for r in rows if r["cluster_size"] >= TEMPLATE_MIN]
     short = [r for r in rows if r["cluster_size"] < TEMPLATE_MIN and len(r["text"].split()) < MIN_WORDS]
@@ -205,8 +316,12 @@ def main():
             template_rows.append({**r, "cluster_id": r["cluster"]})
     write_csv(os.path.join(args.out_dir, "template_clusters.csv"), template_rows,
               ["cluster_id", "cluster_size", "text"] + LABEL_COLUMNS)
+    write_csv(os.path.join(args.out_dir, "reworded_families.csv"), reworded,
+              ["cluster_id", "families_joined", "cluster_size", "received", "text"])
 
     print(f"comments read: {len(rows)}")
+    print(f"reworded pass joined {sum(r['families_joined'] for r in reworded)} pass-1 families into "
+          f"{len(reworded)} (largest: {', '.join(str(r['cluster_size']) for r in reworded[:5])} comments)")
     print(f"in template clusters (size>={TEMPLATE_MIN}): {len(templates)} "
           f"({100 * len(templates) / len(rows):.0f}%) in {len(template_rows)} clusters")
     print(f"unique but under {MIN_WORDS} words: {len(short)}")

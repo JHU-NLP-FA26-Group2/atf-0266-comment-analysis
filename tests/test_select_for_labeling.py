@@ -78,3 +78,61 @@ def test_first_main_batch_primary_reads_are_test_texts(out):
 
 def test_weights_add_up_to_the_families_available_to_sample(out):
     assert sum(float(r["weight"]) for r in read(out / "assignments.csv")) == pytest.approx(600, abs=0.01)
+
+
+# Made-up letter, not from the docket. Each variant swaps every third word for another word,
+# so variants share almost no 5-word runs but most of their single words, like the reworded privacy letters.
+LETTER = ("as a resident of springfield i am writing to share my concerns about third party credential service "
+          "providers that could store sell or share buyer data with government agencies and quietly build a "
+          "registry so please add strong safeguards before this rule is finalized").split()
+
+
+def variant(offset, swap):
+    return " ".join(w if (i + offset) % 3 else swap(i) for i, w in enumerate(LETTER))
+
+
+def background(n=40):
+    rng = random.Random(2)
+    vocab = [f"w{i}" for i in range(400)]
+    return [{"comment_id": f"b{i}", "organization": None, "received": "2026-08-05",
+             "text": " ".join(rng.sample(vocab, len(LETTER)))} for i in range(n)]
+
+
+def grouped(rows):
+    sel.cluster(rows)
+    review = sel.group_reworded(rows)
+    return {r["comment_id"]: r["cluster"] for r in rows}, review
+
+
+def test_reworded_letters_from_one_day_become_one_family():
+    letters = [{"comment_id": f"v{k}", "organization": None, "received": "2026-08-05",
+                "text": variant(k % 3, lambda i, k=k: f"x{k}y{i}")} for k in range(6)]
+    rows = background() + letters
+    sel.cluster(rows)
+    assert len({r["cluster"] for r in rows if r["comment_id"].startswith("v")}) == 6  # pass 1 misses them
+    cluster, review = grouped(rows)
+    assert len({cluster[f"v{k}"] for k in range(6)}) == 1
+    assert cluster["v0"] not in {cluster[f"b{i}"] for i in range(40)}
+    assert [(r["families_joined"], r["cluster_size"]) for r in review] == [(6, 6)]
+
+
+def test_a_middling_match_links_only_on_the_same_day_and_never_across_organizations():
+    a, b = variant(0, lambda i: f"w{i}"), variant(1, lambda i: f"w{i + 100}")
+    # holds the letter words only a or only b has, so those words count in TF-IDF; its other day keeps it apart
+    helper = {"comment_id": "h", "organization": None, "received": "2026-01-01",
+              "text": " ".join(w for i, w in enumerate(LETTER) if i % 3 != 1)}
+
+    def pair(day_a, day_b, org_a=None, org_b=None):
+        rows = background() + [helper, {"comment_id": "a", "organization": org_a, "received": day_a, "text": a},
+                               {"comment_id": "b", "organization": org_b, "received": day_b, "text": b}]
+        cluster, _ = grouped(rows)
+        assert cluster["h"] not in (cluster["a"], cluster["b"])
+        return cluster["a"] == cluster["b"]
+
+    va, vb = sel.tfidf([sel.words(t) for t in [a, b, helper["text"]] + [r["text"] for r in background()]])[:2]
+    assert sel.REWORDED_COSINE <= sel.cosine(va, vb) < sel.ANY_DAY_COSINE
+    assert pair("2026-08-05", "2026-08-05")
+    assert not pair("2026-08-05", "2026-07-22")
+    assert not pair("", "")  # no dates means unknown days, not the same day
+    assert not pair("2026-08-05", "2026-08-05", "Group A", "Group B")
+    assert pair("2026-08-05", "2026-08-05", "Group A", "Group A")

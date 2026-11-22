@@ -1,0 +1,366 @@
+{
+ "source": "ATF-2026-0266 Annotation Codebook v1.0, Appendix A (specification 1.0-flat-2026-11-21)",
+ "fixtures": [
+  {
+   "id": "G01",
+   "comment": "As a storefront FFL dealer, I oppose this proposal. A webcam cannot detect the smell of alcohol. Guns left on porches could be stolen. Withdraw the rule.",
+   "annotation": {
+    "stance": "oppose",
+    "arguments": [
+     "screening",
+     "safety"
+    ],
+    "arguments_evidence": "[screening]: \"A webcam cannot detect the smell of alcohol.\" || [safety]: \"Guns left on porches could be stolen.\"",
+    "professional_roles": [
+     "dealer"
+    ],
+    "personal_roles": [
+     "none disclosed"
+    ],
+    "demographics": [
+     "none disclosed"
+    ],
+    "roles_evidence": "[dealer]: \"As a storefront FFL dealer\"",
+    "notes": "[dealer: storefront]"
+   }
+  },
+  {
+   "id": "G02",
+   "comment": "While I appreciate the intent to facilitate lawful transactions, do not finalize this proposal without a statutory ban on CSP data retention.",
+   "annotation": {
+    "stance": "revisions needed",
+    "arguments": [
+     "privacy_data"
+    ],
+    "arguments_evidence": "[privacy_data]: \"do not finalize this proposal without a statutory ban on CSP data retention.\"",
+    "professional_roles": [
+     "none disclosed"
+    ],
+    "personal_roles": [
+     "none disclosed"
+    ],
+    "demographics": [
+     "none disclosed"
+    ],
+    "roles_evidence": "N/A",
+    "notes": ""
+   }
+  },
+  {
+   "id": "G03",
+   "comment": "As a working-class Black trans woman, I do not own a gun yet, but I want to buy my first gun. A stalker is threatening me right now. Remote delivery would let me obtain a firearm for protection without leaving home. ATF should adopt this rule.",
+   "annotation": {
+    "stance": "support",
+    "arguments": [
+     "safety",
+     "access"
+    ],
+    "arguments_evidence": "[safety]: \"Remote delivery would let me obtain a firearm for protection without leaving home.\" || [access]: \"Remote delivery would let me obtain a firearm for protection without leaving home.\"",
+    "professional_roles": [
+     "none disclosed"
+    ],
+    "personal_roles": [
+     "prospective_buyer",
+     "personally_at_risk"
+    ],
+    "demographics": [
+     "woman",
+     "lgbtqia2s_plus",
+     "race_ethnicity_indigenous",
+     "low_income_working_class"
+    ],
+    "roles_evidence": "[prospective_buyer]: \"I do not own a gun yet, but I want to buy my first gun.\" || [personally_at_risk]: \"A stalker is threatening me right now.\" || [woman]: \"As a working-class Black trans woman\" || [lgbtqia2s_plus]: \"As a working-class Black trans woman\" || [race_ethnicity_indigenous]: \"As a working-class Black trans woman\" || [low_income_working_class]: \"As a working-class Black trans woman\"",
+    "notes": "[buyer: first_time]"
+   }
+  },
+  {
+   "id": "G04",
+   "comment": "Does the NIST IAL2 credential expire after a year?",
+   "annotation": {
+    "stance": "no discernible stance",
+    "arguments": [],
+    "arguments_evidence": "N/A",
+    "professional_roles": [
+     "none disclosed"
+    ],
+    "personal_roles": [
+     "none disclosed"
+    ],
+    "demographics": [
+     "none disclosed"
+    ],
+    "roles_evidence": "N/A",
+    "notes": "[arguments: none]"
+   }
+  },
+  {
+   "id": "G05",
+   "comment": "I am a mom, and my wife and I oppose this rule because stolen deliveries could put guns near children.",
+   "annotation": {
+    "stance": "oppose",
+    "arguments": [
+     "safety"
+    ],
+    "arguments_evidence": "[safety]: \"stolen deliveries could put guns near children.\"",
+    "professional_roles": [
+     "none disclosed"
+    ],
+    "personal_roles": [
+     "parent_caregiver"
+    ],
+    "demographics": [
+     "none disclosed"
+    ],
+    "roles_evidence": "[parent_caregiver]: \"I am a mom\"",
+    "notes": ""
+   }
+  },
+  {
+   "id": "G06",
+   "comment": "I hunt with a borrowed rifle. I support this rule because it saves travel time.",
+   "annotation": {
+    "stance": "support",
+    "arguments": [
+     "access"
+    ],
+    "arguments_evidence": "[access]: \"it saves travel time.\"",
+    "professional_roles": [
+     "none disclosed"
+    ],
+    "personal_roles": [
+     "firearm_participant"
+    ],
+    "demographics": [
+     "none disclosed"
+    ],
+    "roles_evidence": "[firearm_participant]: \"I hunt with a borrowed rifle.\"",
+    "notes": ""
+   }
+  },
+  {
+   "id": "G07",
+   "comment": "Reject this proposal. If ATF proceeds anyway, require an adult signature at delivery to reduce theft.",
+   "annotation": {
+    "stance": "oppose",
+    "arguments": [
+     "safety"
+    ],
+    "arguments_evidence": "[safety]: \"require an adult signature at delivery to reduce theft.\"",
+    "professional_roles": [
+     "none disclosed"
+    ],
+    "personal_roles": [
+     "none disclosed"
+    ],
+    "demographics": [
+     "none disclosed"
+    ],
+    "roles_evidence": "N/A",
+    "notes": ""
+   }
+  },
+  {
+   "id": "G08",
+   "comment": "We, bereaved parents whose children were killed in school shootings, ask ATF to reject this proposal because it will increase gun violence.",
+   "annotation": {
+    "stance": "oppose",
+    "arguments": [
+     "safety"
+    ],
+    "arguments_evidence": "[safety]: \"it will increase gun violence.\"",
+    "professional_roles": [
+     "none disclosed"
+    ],
+    "personal_roles": [
+     "bereaved",
+     "parent_caregiver"
+    ],
+    "demographics": [
+     "none disclosed"
+    ],
+    "roles_evidence": "[bereaved]: \"We, bereaved parents whose children were killed in school shootings\" || [parent_caregiver]: \"We, bereaved parents whose children were killed in school shootings\"",
+    "notes": "[bereavement: firearm]"
+   }
+  },
+  {
+   "id": "G09",
+   "comment": "I oppose the rule because it is unconstitutional. Alex, MPH.",
+   "annotation": {
+    "stance": "oppose",
+    "arguments": [
+     "rights"
+    ],
+    "arguments_evidence": "[rights]: \"I oppose the rule because it is unconstitutional.\"",
+    "professional_roles": [
+     "none disclosed"
+    ],
+    "personal_roles": [
+     "none disclosed"
+    ],
+    "demographics": [
+     "none disclosed"
+    ],
+    "roles_evidence": "N/A",
+    "notes": ""
+   }
+  },
+  {
+   "id": "G10",
+   "comment": "I am a public health researcher and teach epidemiology at a state university. ATF should revise the proposal because the agency lacks staff for CSP audits.",
+   "annotation": {
+    "stance": "revisions needed",
+    "arguments": [
+     "implementation_feasibility"
+    ],
+    "arguments_evidence": "[implementation_feasibility]: \"the agency lacks staff for CSP audits.\"",
+    "professional_roles": [
+     "health_crisis_professional",
+     "educator",
+     "researcher_scholar"
+    ],
+    "personal_roles": [
+     "none disclosed"
+    ],
+    "demographics": [
+     "none disclosed"
+    ],
+    "roles_evidence": "[health_crisis_professional]: \"I am a public health researcher\" || [educator]: \"teach epidemiology at a state university.\" || [researcher_scholar]: \"I am a public health researcher\"",
+    "notes": ""
+   }
+  },
+  {
+   "id": "G11",
+   "comment": "I live in a rural county on a fixed income. I am a wheelchair user. Remote purchasing would reduce travel costs; please adopt this rule.",
+   "annotation": {
+    "stance": "support",
+    "arguments": [
+     "access"
+    ],
+    "arguments_evidence": "[access]: \"Remote purchasing would reduce travel costs\"",
+    "professional_roles": [
+     "none disclosed"
+    ],
+    "personal_roles": [
+     "none disclosed"
+    ],
+    "demographics": [
+     "rural_resident",
+     "disability_chronic_illness",
+     "other_demographic"
+    ],
+    "roles_evidence": "[rural_resident]: \"I live in a rural county\" || [disability_chronic_illness]: \"I am a wheelchair user.\" || [other_demographic]: \"I live in a rural county on a fixed income.\"",
+    "notes": "[other_demo: fixed income]"
+   }
+  },
+  {
+   "id": "G12",
+   "comment": "As a delivery driver, I use a procedure called \"check || ship\", but it cannot reliably collect signatures. ATF should revise its delivery requirements.",
+   "annotation": {
+    "stance": "revisions needed",
+    "arguments": [
+     "implementation_feasibility"
+    ],
+    "arguments_evidence": "[implementation_feasibility]: \"I use a procedure called \\\"check || ship\\\", but it cannot reliably collect signatures.\"",
+    "professional_roles": [
+     "delivery_logistics"
+    ],
+    "personal_roles": [
+     "none disclosed"
+    ],
+    "demographics": [
+     "none disclosed"
+    ],
+    "roles_evidence": "[delivery_logistics]: \"As a delivery driver\"",
+    "notes": ""
+   }
+  },
+  {
+   "id": "G13",
+   "comment": "I own a rifle and want to buy my first handgun. This proposal would save travel time. Please adopt it.",
+   "annotation": {
+    "stance": "support",
+    "arguments": [
+     "access"
+    ],
+    "arguments_evidence": "[access]: \"This proposal would save travel time.\"",
+    "professional_roles": [
+     "none disclosed"
+    ],
+    "personal_roles": [
+     "firearm_owner",
+     "prospective_buyer"
+    ],
+    "demographics": [
+     "none disclosed"
+    ],
+    "roles_evidence": "[firearm_owner]: \"I own a rifle\" || [prospective_buyer]: \"want to buy my first handgun.\"",
+    "notes": ""
+   }
+  },
+  {
+   "id": "G14",
+   "comment": "I used to own a gun. My partner is queer, and I am not transgender. Does the credential expire?",
+   "annotation": {
+    "stance": "no discernible stance",
+    "arguments": [],
+    "arguments_evidence": "N/A",
+    "professional_roles": [
+     "none disclosed"
+    ],
+    "personal_roles": [
+     "firearm_owner"
+    ],
+    "demographics": [
+     "none disclosed"
+    ],
+    "roles_evidence": "[firearm_owner]: \"I used to own a gun.\"",
+    "notes": "[arguments: none]"
+   }
+  },
+  {
+   "id": "G15",
+   "comment": "While I appreciate the intent to facilitate lawful transactions, I have significant concerns regarding third-party Credential Service Providers creating a backdoor registry. I urge strict statutory guardrails.",
+   "annotation": {
+    "stance": "revisions needed",
+    "arguments": [
+     "privacy_data"
+    ],
+    "arguments_evidence": "[privacy_data]: \"I have significant concerns regarding third-party Credential Service Providers creating a backdoor registry.\"",
+    "professional_roles": [
+     "none disclosed"
+    ],
+    "personal_roles": [
+     "none disclosed"
+    ],
+    "demographics": [
+     "none disclosed"
+    ],
+    "roles_evidence": "N/A",
+    "notes": ""
+   }
+  },
+  {
+   "id": "G16",
+   "comment": "Outdated 1968 firearm rules need updating to the 21st century; online banking and telehealth already prove remote identity verification can be practically administered. Please adopt this rule.",
+   "annotation": {
+    "stance": "support",
+    "arguments": [
+     "policy_need_effectiveness",
+     "implementation_feasibility"
+    ],
+    "arguments_evidence": "[policy_need_effectiveness]: \"Outdated 1968 firearm rules need updating to the 21st century\" || [implementation_feasibility]: \"online banking and telehealth already prove remote identity verification can be practically administered.\"",
+    "professional_roles": [
+     "none disclosed"
+    ],
+    "personal_roles": [
+     "none disclosed"
+    ],
+    "demographics": [
+     "none disclosed"
+    ],
+    "roles_evidence": "N/A",
+    "notes": ""
+   }
+  }
+ ]
+}

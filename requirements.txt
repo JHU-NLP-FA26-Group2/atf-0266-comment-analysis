@@ -3,3 +3,10 @@ jupyterlab==4.6.6
 ipykernel==7.4.0
 ipywidgets==8.1.9
 pytest==9.2.0
+
+# Scoring, agreement and their tests (atf_comments). These pins need Python 3.12 or newer.
+# The labeling notebook runs without them. krippendorff is only used by a test that checks our alpha.
+numpy==2.5.5
+pandas==3.1.1
+scikit-learn==1.9.1
+krippendorff==0.9.0
