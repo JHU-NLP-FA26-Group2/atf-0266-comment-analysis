@@ -40,6 +40,7 @@ PEOPLE = ["beks", "dontavious", "david"]  # the second reader of PEOPLE[i] is PE
 BATCHES = [("main1", 15, 5), ("main2", 40, 10), ("main3", 35, 5)]  # name, primary and second reads per person
 BATCH_ORDER = ["pilot"] + [name for name, _, _ in BATCHES]
 PARTS = {"pilot": ["pilot"], "main": [name for name, _, _ in BATCHES]}  # one sheet per part, so the pilot can be shared first
+LONG_WORDS = 2500      # texts longer than this are dealt out so each person reads about the same amount of them
 STRATUM_CAP = {"organization": 60, "rare_candidate": 80}
 
 SELF = r"(i am|i'm|i was|as|retired|former|served as|i work as)\s+(an? |the )?(retired |former |active |veteran |licensed )?"
@@ -198,6 +199,20 @@ def group_reworded(rows):
     return sorted(review, key=lambda x: -x["cluster_size"])
 
 
+def spread(items, k, load):
+    """Split items into k equal chunks, giving each long text to the person with the least long text so far."""
+    size = len(items) // k
+    chunks = [[] for _ in range(k)]
+    words_of = lambda r: len(r["text"].split())
+    for r in sorted((r for r in items if words_of(r) > LONG_WORDS), key=lambda r: -words_of(r)):
+        i = min((i for i in range(k) if len(chunks[i]) < size), key=lambda i: load[i])
+        chunks[i].append(r)
+        load[i] += words_of(r)
+    for r in (r for r in items if words_of(r) <= LONG_WORDS):
+        next(c for c in chunks if len(c) < size).append(r)
+    return chunks
+
+
 def stratum(row):
     """Name the sampling stratum for a unique comment."""
     if row.get("organization"):
@@ -286,11 +301,14 @@ def main():
         r["split"] = "test" if r in test else "dev" if r["comment_id"] in dev_ids else "train"
         r["pilot"] = "yes" if r in pilot else "no"
         r["primary"] = r["second"] = r["primary_batch"] = r["second_batch"] = ""
+    load = [0] * k
+    pilot_chunks, test_chunks, other_chunks = (spread(group, k, load) for group in (pilot, test, other))
+    for chunk in pilot_chunks + test_chunks + other_chunks:
+        rng.shuffle(chunk)
     for i, person in enumerate(PEOPLE):
         second = PEOPLE[(i + 1) % k]
-        mine_pilot = pilot[i * args.pilot // k:(i + 1) * args.pilot // k]
-        mine_test = test[i * args.test // k:(i + 1) * args.test // k]
-        mine_main = mine_test + other[i * (main_each - len(mine_test)):(i + 1) * (main_each - len(mine_test))]
+        mine_pilot, mine_test = pilot_chunks[i], test_chunks[i]
+        mine_main = mine_test + other_chunks[i]
         for r in mine_pilot:
             r.update(primary=person, second=second, primary_batch="pilot", second_batch="pilot")
         start = second_start = 0
