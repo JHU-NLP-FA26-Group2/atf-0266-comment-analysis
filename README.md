@@ -20,7 +20,7 @@ With uv: `uv venv .venv && uv pip install --python .venv -r requirements.txt`. O
 | `scripts/select_for_labeling.py` | Clusters near-duplicate comments, draws the 300 distinct texts, assigns train, dev and test by family, and writes a pilot sheet and a main sheet per person. |
 | `notebooks/label.ipynb` | Labeling interface. Shows one comment at a time and saves to your sheet after each one. |
 | `tests/` | Checks that the sheets follow the workflow plan. |
-| `data/` | `online_sales_0266.zip` is the full comment export (3,584 comments, 0.9 MB) and is tracked, so nobody has to re-run the download. Unzip it in place (double-click, or `unzip data/online_sales_0266.zip -d data`). The labeling sheets and everything else here are not tracked. |
+| `data/` | `online_sales_0266.zip` is the full comment export (3,584 comments, 0.9 MB) and is tracked, so nobody has to re-run the download. Unzip it in place (double-click, or `unzip data/online_sales_0266.zip -d data`). `attachments.zip` holds the 62 attachment files for 41 comments (11 MB) and the link list. Regulations.gov blocks scripted downloads of attachments, so this copy is the only practical source. Unzip it the same way. The labeling sheets and everything else here are not tracked. |
 
 ## Labeling
 
