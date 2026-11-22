@@ -8,6 +8,9 @@ import pytest
 import select_for_labeling as sel
 
 TEMPLATE_IDS = {f"c{i}" for i in range(600, 608)}
+ATTACHMENT_IDS = {f"a{i}" for i in range(6)}
+QUARANTINED_IDS = {f"q{i}" for i in range(10)}
+N_FAMILIES = 606  # 600 distinct comments plus 6 comments whose frozen text differs from their shared body
 
 
 def read(path):
@@ -17,18 +20,26 @@ def read(path):
 
 @pytest.fixture(scope="module")
 def out(tmp_path_factory):
-    """Run the sampler once on 600 distinct comments, a template of 8 copies and one near-duplicate pair."""
+    """Run the sampler once on 600 distinct comments, a template of 8 copies, one near-duplicate pair,
+    6 comments with the same placeholder body but different attachment text, and 10 quarantined ones."""
     tmp = tmp_path_factory.mktemp("sampler")
     rng = random.Random(1)
     vocab = [f"w{i}" for i in range(400)]
     texts = [" ".join(rng.sample(vocab, 30)) for _ in range(600)]
     texts += ["this template text is long enough to keep as one template letter for the test"] * 8
     texts += [texts[0] + " plus"]
+    comments = {f"c{i}": (text, text) for i, text in enumerate(texts)}
+    comments.update({f"a{i}": ("See attached file(s)", " ".join(rng.sample(vocab, 30))) for i in range(6)})
+    comments.update({f"q{i}": ("See attached", " ".join(rng.sample(vocab, 30))) for i in range(10)})
     with open(tmp / "comments.jsonl", "w", encoding="utf-8") as fh:
-        for i, text in enumerate(texts):
-            fh.write(json.dumps({"id": f"c{i}", "comment": text, "organization": None}) + "\n")
+        for cid, (body, _) in comments.items():
+            fh.write(json.dumps({"id": cid, "comment": body, "organization": None}) + "\n")
+    with open(tmp / "frozen.jsonl", "w", encoding="utf-8") as fh:
+        for cid, (_, frozen) in comments.items():
+            status = "quarantined" if cid in QUARANTINED_IDS else "ready"
+            fh.write(json.dumps({"group_id": cid, "submission_ids": [cid], "record_status": status, "text": frozen}) + "\n")
     mp = pytest.MonkeyPatch()
-    mp.setattr("sys.argv", ["x", str(tmp / "comments.jsonl"), str(tmp / "out")])
+    mp.setattr("sys.argv", ["x", str(tmp / "comments.jsonl"), str(tmp / "out"), "--frozen", str(tmp / "frozen.jsonl")])
     sel.main()
     mp.undo()
     return tmp / "out"
@@ -77,7 +88,19 @@ def test_first_main_batch_primary_reads_are_test_texts(out):
 
 
 def test_weights_add_up_to_the_families_available_to_sample(out):
-    assert sum(float(r["weight"]) for r in read(out / "assignments.csv")) == pytest.approx(600, abs=0.01)
+    assert sum(float(r["weight"]) for r in read(out / "assignments.csv")) == pytest.approx(N_FAMILIES, abs=0.01)
+
+
+def test_sheets_carry_the_frozen_text_and_placeholder_bodies_do_not_collapse_into_a_template(out):
+    chosen = {r["comment_id"] for r in read(out / "assignments.csv")} & ATTACHMENT_IDS
+    assert chosen
+    sheet_text = {r["comment_id"]: r["text"] for person in sel.PEOPLE for part in read_sheets(out, person).values() for r in part}
+    assert all(len(sheet_text[cid].split()) == 30 for cid in chosen)
+    assert not [r for r in read(out / "template_clusters.csv") if r["text"].startswith("See attached")]
+
+
+def test_quarantined_submissions_are_never_sampled(out):
+    assert not QUARANTINED_IDS & {r["comment_id"] for r in read(out / "assignments.csv")}
 
 
 # Made-up letter, not from the docket. Each variant swaps every third word for another word,

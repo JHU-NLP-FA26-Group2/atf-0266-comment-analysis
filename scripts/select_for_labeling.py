@@ -1,8 +1,8 @@
 """Select comments for hand labeling, split them family-wise and assign primary and second readers.
 
-Usage: python3 -I select_for_labeling.py COMMENTS.jsonl OUT_DIR [--n 300] [--pilot 30] [--test 60] [--seed 0]
+Usage: python3 -I select_for_labeling.py COMMENTS.jsonl OUT_DIR --frozen FROZEN_TEXT.jsonl [--n 300] [--pilot 30] [--test 60] [--seed 0]
 
-Steps: clean text, cluster near-duplicate (template) comments, group reworded campaign
+Steps: read each comment's frozen text (body plus attachment text, from freeze_text.py), cluster near-duplicate (template) comments, group reworded campaign
 letters, draw a stratified sample of distinct texts (one per cluster, so no family spans two
 splits), then assign train/dev/test, the pilot, primary readers and second readers following
 the team workflow sheet, and write a pilot sheet and a main sheet per person. Template
@@ -220,6 +220,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("comments")
     ap.add_argument("out_dir")
+    ap.add_argument("--frozen", required=True)
     ap.add_argument("--n", type=int, default=300)
     ap.add_argument("--pilot", type=int, default=30)
     ap.add_argument("--test", type=int, default=60)
@@ -231,15 +232,23 @@ def main():
     assert args.pilot % k == 0 and args.test % k == 0 and (args.n - args.pilot) % k == 0
     assert main_each == sum(b[1] for b in BATCHES) and args.test // k == sum(b[2] for b in BATCHES)
 
-    rows = []
+    frozen = {}
+    with open(args.frozen, encoding="utf-8") as fh:
+        for rec in map(json.loads, fh):
+            if rec["record_status"] == "ready":
+                frozen.update({cid: rec["text"] for cid in rec["submission_ids"]})
+    rows, left_out = [], 0
     with open(args.comments, encoding="utf-8") as fh:
         for line in fh:
             try:
                 rec = json.loads(line)
             except json.JSONDecodeError:
                 continue  # a file still being written can end mid-line
+            if rec["id"] not in frozen:
+                left_out += 1
+                continue
             rows.append({"comment_id": rec["id"], "organization": rec.get("organization"),
-                         "text": clean(rec.get("comment")), "received": (rec.get("receiveDate") or "")[:10]})
+                         "text": frozen[rec["id"]], "received": (rec.get("receiveDate") or "")[:10]})
     cluster(rows)
     reworded = group_reworded(rows)
 
@@ -319,7 +328,7 @@ def main():
     write_csv(os.path.join(args.out_dir, "reworded_families.csv"), reworded,
               ["cluster_id", "families_joined", "cluster_size", "received", "text"])
 
-    print(f"comments read: {len(rows)}")
+    print(f"comments read: {len(rows)} ({left_out} left out: quarantined or not in the frozen text)")
     print(f"reworded pass joined {sum(r['families_joined'] for r in reworded)} pass-1 families into "
           f"{len(reworded)} (largest: {', '.join(str(r['cluster_size']) for r in reworded[:5])} comments)")
     print(f"in template clusters (size>={TEMPLATE_MIN}): {len(templates)} "
