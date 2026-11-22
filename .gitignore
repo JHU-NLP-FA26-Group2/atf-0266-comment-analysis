@@ -3,6 +3,8 @@
 !/data/.gitkeep
 !/data/online_sales_0266.zip
 !/data/attachments.zip
+!/data/frozen_text.zip
+!/data/ocr_corrections.jsonl
 
 .venv/
 .env
