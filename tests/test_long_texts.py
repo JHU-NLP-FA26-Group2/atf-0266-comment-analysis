@@ -1,7 +1,6 @@
 import csv
 import json
 import random
-from collections import Counter
 
 import pytest
 
@@ -12,12 +11,12 @@ LONG = 50
 
 @pytest.fixture(scope="module")
 def sheets(tmp_path_factory):
-    """Run the sampler on 600 short comments and 200 long ones (long means over 50 words here), and return every person's primary reads."""
+    """Run the sampler on 600 short comments and 200 long ones (long means over 50 words here), and return every person's reads."""
     tmp = tmp_path_factory.mktemp("long")
     rng = random.Random(3)
     vocab = [f"w{i}" for i in range(400)]
     texts = [" ".join(rng.sample(vocab, 30)) for _ in range(600)]
-    texts += [" ".join(f"t{n}x{rng.randrange(500)}" for _ in range(80)) for n in range(200)]
+    texts += [" ".join(f"t{n}x{rng.randrange(500)}" for _ in range(rng.randint(60, 400))) for n in range(200)]
     with open(tmp / "comments.jsonl", "w", encoding="utf-8") as fh, open(tmp / "frozen.jsonl", "w", encoding="utf-8") as fz:
         for i, text in enumerate(texts):
             fh.write(json.dumps({"id": f"c{i}", "comment": text, "organization": None}) + "\n")
@@ -32,11 +31,16 @@ def sheets(tmp_path_factory):
         reads[person] = []
         for part in sel.PARTS:
             with open(tmp / "out" / f"labeler_{person}_{part}.csv", newline="", encoding="utf-8") as fh:
-                reads[person] += [r for r in csv.DictReader(fh) if r["role"] == "primary"]
+                reads[person] += list(csv.DictReader(fh))
     return reads
 
 
-def test_long_texts_are_spread_evenly_across_the_three_people(sheets):
-    long_reads = Counter({p: sum(len(r["text"].split()) > LONG for r in rows) for p, rows in sheets.items()})
-    assert sum(long_reads.values()) >= 50
-    assert max(long_reads.values()) - min(long_reads.values()) <= 1
+def test_long_text_words_are_spread_evenly_across_the_three_people_counting_second_reads(sheets):
+    long_words = {p: sum(len(r["text"].split()) for r in rows if len(r["text"].split()) > LONG) for p, rows in sheets.items()}
+    assert sum(len(r["text"].split()) > LONG for rows in sheets.values() for r in rows) >= 60
+    assert max(long_words.values()) - min(long_words.values()) <= 100
+
+
+def test_no_long_text_is_in_the_pilot(sheets):
+    pilot = [r for rows in sheets.values() for r in rows if r["batch"] == "pilot"]
+    assert pilot and all(len(r["text"].split()) <= LONG for r in pilot)

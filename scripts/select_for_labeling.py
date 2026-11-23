@@ -6,7 +6,8 @@ Steps: read each comment's frozen text (body plus attachment text, from freeze_t
 letters, draw a stratified sample of distinct texts (one per cluster, so no family spans two
 splits), then assign train/dev/test, the pilot, primary readers and second readers following
 the team workflow sheet, and write a pilot sheet and a main sheet per person. Template
-clusters are written once for a single label that applies to every member. The keyword
+clusters (5 or more comments) are written once for a base label, and a few non-identical wordings
+from each are drawn into the sample to be coded on their own text (VARIANTS_BIG, VARIANTS_SMALL). The keyword
 patterns only help find candidates from rare groups to sample; they are not labels.
 
 Families are found in two passes (codebook section 6). Pass 1 joins copy-paste near-duplicates
@@ -40,6 +41,9 @@ PEOPLE = ["beks", "dontavious", "david"]  # the second reader of PEOPLE[i] is PE
 BATCHES = [("main1", 15, 5), ("main2", 40, 10), ("main3", 35, 5)]  # name, primary and second reads per person
 BATCH_ORDER = ["pilot"] + [name for name, _, _ in BATCHES]
 PARTS = {"pilot": ["pilot"], "main": [name for name, _, _ in BATCHES]}  # one sheet per part, so the pilot can be shared first
+VARIANTS_BIG = 10      # non-identical wordings drawn from each big template family
+VARIANTS_SMALL = 2     # and from every other template family that has any
+BIG_FAMILY = 100       # a family with more than this many non-identical wordings is big
 LONG_WORDS = 2500      # texts longer than this are dealt out so each person reads about the same amount of them
 STRATUM_CAP = {"organization": 60, "rare_candidate": 80}
 
@@ -199,15 +203,20 @@ def group_reworded(rows):
     return sorted(review, key=lambda x: -x["cluster_size"])
 
 
-def spread(items, k, load):
-    """Split items into k equal chunks, giving each long text to the person with the least long text so far."""
+def spread(items, k, load, second=False):
+    """Split items into k equal chunks, giving each long text to the person with the least long text so far.
+
+    When second is true the next person reads each text too, so their load counts as well.
+    """
     size = len(items) // k
     chunks = [[] for _ in range(k)]
     words_of = lambda r: len(r["text"].split())
     for r in sorted((r for r in items if words_of(r) > LONG_WORDS), key=lambda r: -words_of(r)):
-        i = min((i for i in range(k) if len(chunks[i]) < size), key=lambda i: load[i])
+        i = min((i for i in range(k) if len(chunks[i]) < size), key=lambda i: load[i] + (load[(i + 1) % k] if second else 0))
         chunks[i].append(r)
         load[i] += words_of(r)
+        if second:
+            load[(i + 1) % k] += words_of(r)
     for r in (r for r in items if words_of(r) <= LONG_WORDS):
         next(c for c in chunks if len(c) < size).append(r)
     return chunks
@@ -270,6 +279,19 @@ def main():
     templates = [r for r in rows if r["cluster_size"] >= TEMPLATE_MIN]
     short = [r for r in rows if r["cluster_size"] < TEMPLATE_MIN and len(r["text"].split()) < MIN_WORDS]
     candidates = [r for r in rows if r["cluster_size"] < TEMPLATE_MIN and len(r["text"].split()) >= MIN_WORDS]
+    by_family = defaultdict(lambda: defaultdict(list))
+    for r in templates:
+        by_family[r["cluster"]][r["text"]].append(r)
+    bundles = []
+    for texts in by_family.values():
+        base = max(texts, key=lambda t: (len(texts[t]), t))
+        wordings = sorted((t for t in texts if t != base), key=lambda t: texts[t][0]["comment_id"])
+        bundle = [texts[t][0] for t in rng.sample(wordings, min(VARIANTS_BIG if len(wordings) > BIG_FAMILY else VARIANTS_SMALL, len(wordings)))]
+        for r in bundle:
+            r.update(stratum="template_variant", big=len(wordings) > BIG_FAMILY, family_texts=len(wordings),
+                     weight=round(len(wordings) / len(bundle), 4))
+        if bundle:
+            bundles.append(bundle)
     rng.shuffle(candidates)
     pool = list({r["cluster"]: r for r in reversed(candidates)}.values())  # one random text per family
     for r in pool:
@@ -278,7 +300,7 @@ def main():
     for r in pool:
         by_stratum[r["stratum"]].append(r)
 
-    chosen = []
+    chosen = [r for bundle in bundles for r in bundle]
     for name, cap in STRATUM_CAP.items():
         rng.shuffle(by_stratum[name])
         chosen += by_stratum[name][:min(cap, args.n // k)]
@@ -292,17 +314,32 @@ def main():
     for r in chosen:
         picked[r["stratum"]] += 1
     for r in chosen:
-        r["weight"] = round(len(by_stratum[r["stratum"]]) / picked[r["stratum"]], 4)
+        if r["stratum"] != "template_variant":
+            r["weight"] = round(len(by_stratum[r["stratum"]]) / picked[r["stratum"]], 4)
 
-    pilot, rest = chosen[:args.pilot], chosen[args.pilot:]
-    test, other = rest[:args.test], rest[args.test:]
-    dev_ids = {r["comment_id"] for r in rng.sample(pilot + other, args.test)}
+    singles = [r for r in chosen if r["stratum"] != "template_variant"]
+    pilot = [r for r in singles if len(r["text"].split()) <= LONG_WORDS][:args.pilot]  # a pilot is for quick calibration
+    pilot_ids = {r["comment_id"] for r in pilot}
+    rest_singles = [r for r in singles if r["comment_id"] not in pilot_ids]
+    rng.shuffle(bundles)
+    side = {"train": [], "dev": [], "test": []}  # a family's variants stay together; big families go to train
+    for bundle in (b for b in bundles if b[0]["big"]):
+        side["train"] += bundle
+    for i, bundle in enumerate(b for b in bundles if not b[0]["big"]):
+        side[("train", "dev", "test")[i % 3]] += bundle
+    n_test, n_dev = args.test - len(side["test"]), args.test - len(side["dev"])
+    side["test"] += rest_singles[:n_test]
+    not_test = pilot + rest_singles[n_test:]
+    side["dev"] += rng.sample(not_test, n_dev)
+    split_of = {r["comment_id"]: name for name, rows_ in side.items() for r in rows_}
     for r in chosen:
-        r["split"] = "test" if r in test else "dev" if r["comment_id"] in dev_ids else "train"
-        r["pilot"] = "yes" if r in pilot else "no"
+        r["split"] = split_of.get(r["comment_id"], "train")
+        r["pilot"] = "yes" if r["comment_id"] in pilot_ids else "no"
         r["primary"] = r["second"] = r["primary_batch"] = r["second_batch"] = ""
+    test = [r for r in chosen if r["split"] == "test"]
+    other = [r for r in chosen if r["comment_id"] not in pilot_ids and r["split"] != "test"]
     load = [0] * k
-    pilot_chunks, test_chunks, other_chunks = (spread(group, k, load) for group in (pilot, test, other))
+    pilot_chunks, test_chunks, other_chunks = (spread(group, k, load, second) for group, second in ((pilot, True), (test, True), (other, False)))
     for chunk in pilot_chunks + test_chunks + other_chunks:
         rng.shuffle(chunk)
     for i, person in enumerate(PEOPLE):
@@ -334,7 +371,7 @@ def main():
                   f"{sum(r['role'] == 'second' for r in part_rows)} second")
     write_csv(os.path.join(args.out_dir, "assignments.csv"), chosen,
               ["comment_id", "cluster", "cluster_size", "stratum", "rare_hits", "organization", "split", "pilot",
-               "primary", "primary_batch", "second", "second_batch", "weight"])
+               "primary", "primary_batch", "second", "second_batch", "weight", "family_texts"])
 
     seen, template_rows = set(), []
     for r in sorted(templates, key=lambda x: -x["cluster_size"]):
