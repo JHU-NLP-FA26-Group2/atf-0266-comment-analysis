@@ -159,3 +159,37 @@ def test_a_middling_match_links_only_on_the_same_day_and_never_across_organizati
     assert not pair("", "")  # no dates means unknown days, not the same day
     assert not pair("2026-08-05", "2026-08-05", "Group A", "Group B")
     assert pair("2026-08-05", "2026-08-05", "Group A", "Group A")
+
+
+def filler(seed, n):
+    return " ".join(random.Random(seed).choices([f"w{i}" for i in range(400)], k=n))
+
+
+def pass_one(rows):
+    sel.cluster(rows)
+    return {r["comment_id"]: r["cluster"] for r in rows}
+
+
+def test_a_cut_down_or_extended_copy_joins_the_letter_it_sits_inside():
+    letter, cut = " ".join(LETTER), " ".join(LETTER[:16])
+    for other in (cut, letter + " " + filler(3, 60)):
+        a, b = sel.shingles(letter), sel.shingles(other)
+        assert len(a & b) / len(a | b) < sel.JACCARD  # overlap alone keeps them apart
+    rows = background() + [{"comment_id": cid, "organization": None, "received": day, "text": text} for cid, day, text in [
+        ("full", "2026-07-01", letter), ("cut", "2026-07-09", cut), ("longer", "2026-07-20", letter + " " + filler(3, 60)),
+        ("tiny", "2026-07-21", " ".join(LETTER[-12:]))]]
+    cluster = pass_one(rows)
+    assert cluster["cut"] == cluster["full"] == cluster["longer"]
+    assert cluster["full"] not in {cluster[f"b{i}"] for i in range(40)}
+    assert cluster["tiny"] != cluster["full"]  # under CONTAINED_MIN runs is too little to go on
+
+
+def test_a_short_quote_inside_a_long_text_does_not_join_two_authors():
+    quote = " ".join(LETTER[:16])
+    rows = background() + [
+        {"comment_id": "quoted", "organization": None, "received": "2026-07-01", "text": quote},
+        {"comment_id": "long", "organization": "Group A", "received": "2026-07-30",
+         "text": filler(4, 300) + " " + quote + " " + filler(5, 300)}]
+    cluster = pass_one(rows)
+    assert sel.shingles(quote) <= sel.shingles(rows[-1]["text"])  # the whole quote is in the long text
+    assert cluster["quoted"] != cluster["long"]

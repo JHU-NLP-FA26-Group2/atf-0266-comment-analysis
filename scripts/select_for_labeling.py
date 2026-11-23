@@ -11,7 +11,7 @@ from each are drawn into the sample to be coded on their own text (VARIANTS_BIG,
 patterns only help find candidates from rare groups to sample; they are not labels.
 
 Families are found in two passes (codebook section 6). Pass 1 joins copy-paste near-duplicates
-by 5-word shingle overlap. Pass 2 joins reworded versions of one letter, such as the privacy
+by 5-word shingle overlap, and a cut-down or extended copy to the text it sits inside. Pass 2 joins reworded versions of one letter, such as the privacy
 letters received on 2026-08-05, which share most of their words but few 5-word runs. It links
 texts of similar length by word-level TF-IDF cosine, with a lower bar for texts received the
 same day, then joins one campaign's groups across days when their average wording matches.
@@ -29,6 +29,9 @@ from collections import Counter, defaultdict
 
 TEMPLATE_MIN = 5       # near-duplicate clusters at least this big count as templates
 JACCARD = 0.6          # shingle overlap that puts two comments in one cluster (codebook pass 1)
+CONTAINED = 0.8        # so does a longer text that holds this share of a shorter one's 5-word runs (pass 1 containment check)
+CONTAINED_SHARE = 0.1  # if the shorter text is at least this share of the longer one, so a quoted line does not join two authors
+CONTAINED_MIN = 10     # and has at least this many 5-word runs
 MIN_WORDS = 15         # shorter comments carry too little to label
 REWORDED_COSINE = 0.3  # word-level cosine that links two texts received the same day (pass 2)
 ANY_DAY_COSINE = 0.6   # word-level cosine that links two texts received on any days
@@ -72,7 +75,9 @@ def cluster(rows):
     """Union-find near-duplicate clustering; sets row['cluster'] and row['cluster_size'].
 
     Exact copies are collapsed first and only distinct texts are compared, so a huge
-    template does not blow up the pairwise step or get skipped.
+    template does not blow up the pairwise step or get skipped. Two texts are joined when
+    their 5-word runs overlap by JACCARD, or when one is a cut-down or extended copy of the
+    other (CONTAINED of the shorter text's runs sit inside the longer one).
     """
     key_of = [" ".join(re.sub(r"[^a-z0-9 ]", "", r["text"].lower()).split()) for r in rows]
     members = defaultdict(list)
@@ -97,7 +102,9 @@ def cluster(rows):
         if len(ids) > 1:
             pairs.update((a, b) for k, a in enumerate(ids) for b in ids[k + 1:])
     for a, b in pairs:
-        if len(sets[a] & sets[b]) / len(sets[a] | sets[b]) >= JACCARD:
+        shared, (small, large) = len(sets[a] & sets[b]), sorted((len(sets[a]), len(sets[b])))
+        excerpt = small >= CONTAINED_MIN and small >= CONTAINED_SHARE * large and shared / small >= CONTAINED
+        if shared / len(sets[a] | sets[b]) >= JACCARD or excerpt:
             parent[find(a)] = find(b)
     sizes = defaultdict(int)
     for i, key in enumerate(keys):
