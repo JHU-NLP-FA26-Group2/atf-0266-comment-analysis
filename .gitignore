@@ -5,6 +5,7 @@
 !/data/attachments.zip
 !/data/frozen_text.zip
 !/data/ocr_corrections.jsonl
+!/data/pilot_originals/
 
 .venv/
 .env
