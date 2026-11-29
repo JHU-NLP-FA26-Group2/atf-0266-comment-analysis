@@ -19,6 +19,7 @@ reworded_families.csv lists what pass 2 joined so the groups can be checked by h
 """
 import argparse
 import csv
+import hashlib
 import html
 import json
 import math
@@ -387,6 +388,14 @@ def main():
             template_rows.append({**r, "cluster_id": r["cluster"]})
     write_csv(os.path.join(args.out_dir, "template_clusters.csv"), template_rows,
               ["cluster_id", "cluster_size", "text"] + LABEL_COLUMNS)
+    stratum_of = {r["cluster"]: r["stratum"] for r in pool}
+    population = [{"comment_id": r["comment_id"], "cluster": r["cluster"], "cluster_size": r["cluster_size"],
+                   "text_id": hashlib.md5(r["text"].encode()).hexdigest()[:12],
+                   "kind": ("template" if r["cluster_size"] >= TEMPLATE_MIN
+                            else "pool" if len(r["text"].split()) >= MIN_WORDS else "short"),
+                   "stratum": stratum_of.get(r["cluster"], "")} for r in rows]
+    write_csv(os.path.join(args.out_dir, "population.csv"), population,
+              ["comment_id", "cluster", "cluster_size", "text_id", "kind", "stratum"])
     write_csv(os.path.join(args.out_dir, "reworded_families.csv"), reworded,
               ["cluster_id", "families_joined", "cluster_size", "received", "text"])
 

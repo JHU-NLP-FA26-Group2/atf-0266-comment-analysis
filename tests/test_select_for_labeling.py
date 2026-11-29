@@ -193,3 +193,14 @@ def test_a_short_quote_inside_a_long_text_does_not_join_two_authors():
     cluster = pass_one(rows)
     assert sel.shingles(quote) <= sel.shingles(rows[-1]["text"])  # the whole quote is in the long text
     assert cluster["quoted"] != cluster["long"]
+
+
+def test_population_lists_every_comment_that_was_read(out):
+    assert len(read(out / "population.csv")) == 615  # 625 comments, 10 of them quarantined
+
+
+def test_each_stratum_weights_add_up_to_its_clusters_in_the_population(out):
+    population, rows = read(out / "population.csv"), read(out / "assignments.csv")
+    for stratum in {r["stratum"] for r in population if r["kind"] == "pool"}:
+        clusters = {r["cluster"] for r in population if r["kind"] == "pool" and r["stratum"] == stratum}
+        assert sum(float(r["weight"]) for r in rows if r["stratum"] == stratum) == pytest.approx(len(clusters), abs=0.01)
