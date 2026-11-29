@@ -39,6 +39,15 @@ Almost all of the revisions needed share is one campaign of 459 differently word
 
 ## Setup
 
+Everything under `data/` is stored with Git LFS, not in git itself. Install git-lfs (git-lfs.com) before you clone or pull, then clone:
+
+```bash
+git lfs install
+git clone https://github.com/JHU-NLP-FA26-Group2/atf-0266-comment-analysis.git
+```
+
+In a clone you already have, run `git lfs install` and then `git pull`. If a file under `data/` opens as a few lines starting with `version https://git-lfs.github.com/spec/v1`, it is only a pointer: run `git lfs pull` to download the real file.
+
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
@@ -49,7 +58,7 @@ With uv: `uv venv .venv && uv pip install --python .venv -r requirements.txt`. W
 
 ## Run it from a fresh clone
 
-These commands rebuild every number in `results/`. The LLM's predictions are rebuilt from its saved answers, so no key and no paid run are needed.
+These commands rebuild every number in `results/`. They need the data files, so install git-lfs first (see Setup). The LLM's predictions are rebuilt from its saved answers, so no key and no paid run are needed.
 
 ```bash
 unzip data/online_sales_0266.zip -d data
@@ -94,7 +103,7 @@ In a fresh clone `data/labeling_sheets` is empty, so running the sampler there i
 | `atf_comments/redact.py` | Takes emails, phone numbers, web addresses, street addresses and signature names out of a comment before it is sent to a model, and writes a file for a spot check. |
 | `results/` | The numbers reported in Results: agreement, model settings and scores, the LLM run records and the prevalence estimates, plus the LLM's saved answers and prediction files. |
 | `tests/` | Checks that the sheets follow the workflow plan, that reworded letters end up in one family, that the 16 codebook examples (G01 to G16, in `tests/fixtures/`) pass the validator, that the scoring and alpha are right, and that the models train on train and dev labels only. |
-| `data/` | `online_sales_0266.zip` is the full comment export (3,584 comments, 0.9 MB) and is tracked, so nobody has to re-run the download. Unzip it in place (double-click, or `unzip data/online_sales_0266.zip -d data`). `attachments.zip` holds the 62 attachment files for 41 comments (11 MB) and the link list. Regulations.gov blocks scripted downloads of attachments, so this copy is the only practical source. Unzip it the same way. `pilot_originals/` and `main_labels/` hold each person's finished labeled sheets, and `adjudication/` holds the adjudication logs. The working sheets in `labeling_sheets/` and everything else here are not tracked. `frozen_text.zip` is the text that gets coded (see `scripts/freeze_text.py`), 2,559 distinct texts, and `ocr_corrections.jsonl` holds the person-reviewed OCR text it uses; unzip the former the same way. |
+| `data/` | `online_sales_0266.zip` is the full comment export (3,584 comments, 0.9 MB) and is stored in Git LFS, so nobody has to re-run the download. Unzip it in place (double-click, or `unzip data/online_sales_0266.zip -d data`). `attachments.zip` holds the 62 attachment files for 41 comments (11 MB) and the link list. Regulations.gov blocks scripted downloads of attachments, so this copy is the only practical source. Unzip it the same way. `pilot_originals/` and `main_labels/` hold each person's finished labeled sheets, `family_labels/` holds the coded base wording of the template families, and `adjudication/` holds the adjudication logs. All of these are in Git LFS. The working sheets in `labeling_sheets/` and everything else here are not tracked. `frozen_text.zip` is the text that gets coded (see `scripts/freeze_text.py`), 2,559 distinct texts, and `ocr_corrections.jsonl` holds the person-reviewed OCR text it uses; unzip the former the same way. |
 
 ## Labeling
 
