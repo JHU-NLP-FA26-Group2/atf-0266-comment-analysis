@@ -10,3 +10,6 @@ numpy==2.5.5
 pandas==3.1.1
 scikit-learn==1.9.1
 krippendorff==0.9.0
+
+# Linter, as Part 3 asks. Run `ruff check` from the repo root before committing.
+ruff==0.17.6

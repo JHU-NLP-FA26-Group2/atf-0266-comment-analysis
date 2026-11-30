@@ -10,7 +10,7 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-With uv: `uv venv .venv && uv pip install --python .venv -r requirements.txt`. Open `notebooks/label.ipynb` in Jupyter Lab and pick the "Python 3 (ipykernel)" kernel from this environment. Run the tests with `python -m pytest`.
+With uv: `uv venv .venv && uv pip install --python .venv -r requirements.txt`. Open `notebooks/label.ipynb` in Jupyter Lab and pick the "Python 3 (ipykernel)" kernel from this environment. Run the tests with `python -m pytest` and the linter with `ruff check`; its settings are in `pyproject.toml`.
 
 ## Layout
 

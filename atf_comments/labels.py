@@ -103,7 +103,7 @@ def load_labels(path):
     df["stance"] = df["stance"].map(parse_stance)
     for field, labels in MULTI.items():
         df[field] = df[field].map(lambda v, labels=labels, field=field: parse_multi(v, labels, field))
-    df["role_group"] = [role_group(p, q) for p, q in zip(df["professional_roles"], df["personal_roles"])]
+    df["role_group"] = [role_group(p, q) for p, q in zip(df["professional_roles"], df["personal_roles"], strict=True)]
     log.info("loaded %d rows from %s", len(df), path)
     return df
 

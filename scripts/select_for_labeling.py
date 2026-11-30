@@ -1,8 +1,10 @@
 """Select comments for hand labeling, split them family-wise and assign primary and second readers.
 
-Usage: python3 -I select_for_labeling.py COMMENTS.jsonl OUT_DIR --frozen FROZEN_TEXT.jsonl [--n 300] [--pilot 30] [--test 60] [--seed 0]
+Usage: python3 -I select_for_labeling.py COMMENTS.jsonl OUT_DIR --frozen FROZEN_TEXT.jsonl
+       [--n 300] [--pilot 30] [--test 60] [--seed 0]
 
-Steps: read each comment's frozen text (body plus attachment text, from freeze_text.py), cluster near-duplicate (template) comments, group reworded campaign
+Steps: read each comment's frozen text (body plus attachment text, from freeze_text.py),
+cluster near-duplicate (template) comments, group reworded campaign
 letters, draw a stratified sample of distinct texts (one per cluster, so no family spans two
 splits), then assign train/dev/test, the pilot, primary readers and second readers following
 the team workflow sheet, and write a pilot sheet and a main sheet per person. Template
@@ -11,8 +13,9 @@ from each are drawn into the sample to be coded on their own text (VARIANTS_BIG,
 patterns only help find candidates from rare groups to sample; they are not labels.
 
 Families are found in two passes (codebook section 6). Pass 1 joins copy-paste near-duplicates
-by 5-word shingle overlap, and a cut-down or extended copy to the text it sits inside. Pass 2 joins reworded versions of one letter, such as the privacy
-letters received on 2026-08-05, which share most of their words but few 5-word runs. It links
+by 5-word shingle overlap, and a cut-down or extended copy to the text it sits inside. Pass 2 joins
+reworded versions of one letter, such as the privacy letters received on 2026-08-05, which share most
+of their words but few 5-word runs. It links
 texts of similar length by word-level TF-IDF cosine, with a lower bar for texts received the
 same day, then joins one campaign's groups across days when their average wording matches.
 reworded_families.csv lists what pass 2 joined so the groups can be checked by hand.
@@ -53,9 +56,11 @@ STRATUM_CAP = {"organization": 60, "rare_candidate": 80}
 
 SELF = r"(i am|i'm|i was|as|retired|former|served as|i work as)\s+(an? |the )?(retired |former |active |veteran |licensed )?"
 RARE = {
-    "law_enforcement": SELF + r"(police|law enforcement|sheriff|deputy|detective|special agent|cop\b)|years (in|of) law enforcement|\bmy career in law enforcement",
+    "law_enforcement": SELF + (r"(police|law enforcement|sheriff|deputy|detective|special agent|cop\b)"
+                               r"|years (in|of) law enforcement|\bmy career in law enforcement"),
     "lawyer": SELF + r"(attorney|lawyer|prosecutor|paralegal)|\bmember of the bar\b|\bi practice law\b",
-    "dealer": r"\b(i|we) (am|are|own|operate|run|have been)\b.{0,60}\b(ffl|dealer|gun (shop|store)|licensee)\b|\bas an? (ffl|dealer|licensee)\b",
+    "dealer": (r"\b(i|we) (am|are|own|operate|run|have been)\b.{0,60}\b(ffl|dealer|gun (shop|store)|licensee)\b"
+               r"|\bas an? (ffl|dealer|licensee)\b"),
     "victim": r"\b(survivor|lost my|my (son|daughter|brother|sister|husband|wife|friend)\b.{0,40}\b(shot|killed|died|suicide))",
     "veteran": r"\b(i am|i'm|as) an? (veteran|retired (marine|soldier))",
 }
@@ -218,7 +223,9 @@ def spread(items, k, load, second=False):
     """
     size = len(items) // k
     chunks = [[] for _ in range(k)]
-    words_of = lambda r: len(r["text"].split())
+    def words_of(r):
+        return len(r["text"].split())
+
     for r in sorted((r for r in items if words_of(r) > LONG_WORDS), key=lambda r: -words_of(r)):
         i = min((i for i in range(k) if len(chunks[i]) < size), key=lambda i: load[i] + (load[(i + 1) % k] if second else 0))
         chunks[i].append(r)
@@ -294,7 +301,8 @@ def main():
     for texts in by_family.values():
         base = max(texts, key=lambda t: (len(texts[t]), t))
         wordings = sorted((t for t in texts if t != base), key=lambda t: texts[t][0]["comment_id"])
-        bundle = [texts[t][0] for t in rng.sample(wordings, min(VARIANTS_BIG if len(wordings) > BIG_FAMILY else VARIANTS_SMALL, len(wordings)))]
+        take = VARIANTS_BIG if len(wordings) > BIG_FAMILY else VARIANTS_SMALL
+        bundle = [texts[t][0] for t in rng.sample(wordings, min(take, len(wordings)))]
         for r in bundle:
             r.update(stratum="template_variant", big=len(wordings) > BIG_FAMILY, family_texts=len(wordings),
                      weight=round(len(wordings) / len(bundle), 4))
@@ -347,7 +355,8 @@ def main():
     test = [r for r in chosen if r["split"] == "test"]
     other = [r for r in chosen if r["comment_id"] not in pilot_ids and r["split"] != "test"]
     load = [0] * k
-    pilot_chunks, test_chunks, other_chunks = (spread(group, k, load, second) for group, second in ((pilot, True), (test, True), (other, False)))
+    groups = ((pilot, True), (test, True), (other, False))
+    pilot_chunks, test_chunks, other_chunks = (spread(group, k, load, second) for group, second in groups)
     for chunk in pilot_chunks + test_chunks + other_chunks:
         rng.shuffle(chunk)
     for i, person in enumerate(PEOPLE):
@@ -405,7 +414,7 @@ def main():
     print(f"in template clusters (size>={TEMPLATE_MIN}): {len(templates)} "
           f"({100 * len(templates) / len(rows):.0f}%) in {len(template_rows)} clusters")
     print(f"unique but under {MIN_WORDS} words: {len(short)}")
-    print(f"distinct families available by stratum: "
+    print("distinct families available by stratum: "
           + ", ".join(f"{name}={len(v)}" for name, v in sorted(by_stratum.items())))
     print(f"selected {len(chosen)}: " + ", ".join(f"{name}={v}" for name, v in sorted(picked.items())))
     for split in ("train", "dev", "test"):

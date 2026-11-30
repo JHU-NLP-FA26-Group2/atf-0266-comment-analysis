@@ -78,7 +78,8 @@ def main():
                                  "words": len(text.split()), "record_status": "quarantined" if problem else "ready",
                                  "source_problem": problem, **parts[ids[0]], "text": text}) + "\n")
     quarantined = [g for g in groups if not g[1] or MISSING_ATTACHMENT & set(g[2])]
-    print(f"{len(texts)} submissions, {len(groups)} distinct frozen texts, {sum(len(g[2]) > 1 for g in groups)} shared by 2+ submissions, "
+    print(f"{len(texts)} submissions, {len(groups)} distinct frozen texts, "
+          f"{sum(len(g[2]) > 1 for g in groups)} shared by 2+ submissions, "
           f"largest {len(groups[0][2])}, quarantined {len(quarantined)}")
 
 

@@ -12,7 +12,8 @@ def test_attachment_that_repeats_the_body_is_detected_but_a_longer_document_is_n
 
 
 def test_only_character_identical_texts_share_a_group():
-    groups = ft.group_exact({"a": "I oppose this rule.", "b": "I oppose this rule.", "c": "I oppose this rule", "d": "i oppose this rule."})
+    groups = ft.group_exact({"a": "I oppose this rule.", "b": "I oppose this rule.",
+                             "c": "I oppose this rule", "d": "i oppose this rule."})
     assert [(ids, text) for _, text, ids in groups] == [(["a", "b"], "I oppose this rule."), (["c"], "I oppose this rule"),
                                                         (["d"], "i oppose this rule.")]
 

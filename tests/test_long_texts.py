@@ -11,7 +11,7 @@ LONG = 50
 
 @pytest.fixture(scope="module")
 def sheets(tmp_path_factory):
-    """Run the sampler on 600 short comments and 200 long ones (long means over 50 words here), and return every person's reads."""
+    """Run the sampler on 600 short and 200 long comments (long is over 50 words here); return everyone's reads."""
     tmp = tmp_path_factory.mktemp("long")
     rng = random.Random(3)
     vocab = [f"w{i}" for i in range(400)]
@@ -20,7 +20,8 @@ def sheets(tmp_path_factory):
     with open(tmp / "comments.jsonl", "w", encoding="utf-8") as fh, open(tmp / "frozen.jsonl", "w", encoding="utf-8") as fz:
         for i, text in enumerate(texts):
             fh.write(json.dumps({"id": f"c{i}", "comment": text, "organization": None}) + "\n")
-            fz.write(json.dumps({"group_id": f"c{i}", "submission_ids": [f"c{i}"], "record_status": "ready", "text": text}) + "\n")
+            row = {"group_id": f"c{i}", "submission_ids": [f"c{i}"], "record_status": "ready", "text": text}
+            fz.write(json.dumps(row) + "\n")
     mp = pytest.MonkeyPatch()
     mp.setattr(sel, "LONG_WORDS", LONG)
     mp.setattr("sys.argv", ["x", str(tmp / "comments.jsonl"), str(tmp / "out"), "--frozen", str(tmp / "frozen.jsonl")])

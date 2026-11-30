@@ -52,7 +52,8 @@ def structure(pop, assign, labels, family_labels, field):
         picked = assign[assign["stratum"] == name]
         if picked.empty:
             raise ValueError(f"no sampled text in the {name} stratum")
-        sample = [(per.loc[c, "size"], per.loc[c, "texts"], y[i]) for i, c in zip(picked["comment_id"], picked["cluster"])]
+        pairs = zip(picked["comment_id"], picked["cluster"], strict=True)
+        sample = [(per.loc[c, "size"], per.loc[c, "texts"], y[i]) for i, c in pairs]
         strata[name] = {"M": int(per["size"].sum()), "T": int(per["texts"].sum()), "N": len(per), "sample": sample}
     for cluster, rows in pop[pop["kind"] == "template"].groupby("cluster"):
         texts = rows.groupby("text_id").size()
@@ -95,7 +96,9 @@ def shares(strata, families, category, multi):
 
 def resample(strata, families, rng):
     """One bootstrap draw: sampled texts resampled within their stratum, and variants within their family."""
-    pick = lambda items: [items[i] for i in rng.integers(0, len(items), len(items))] if items else items
+    def pick(items):
+        return [items[i] for i in rng.integers(0, len(items), len(items))] if items else items
+
     return ({k: {**s, "sample": pick(s["sample"])} for k, s in strata.items()},
             [{**f, "variants": pick(f["variants"])} for f in families])
 
@@ -130,7 +133,9 @@ def main(argv=None):
     ap.add_argument("--out")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    read = lambda name: pd.read_csv(f"{args.sheets}/{name}", dtype=str, keep_default_na=False)
+    def read(name):
+        return pd.read_csv(f"{args.sheets}/{name}", dtype=str, keep_default_na=False)
+
     pop, assign = read("population.csv"), read("assignments.csv")
     res = estimate(pop, assign, load_labels(args.labels), load_family_labels(f"{args.sheets}/template_clusters.csv"),
                    args.field, args.boot)

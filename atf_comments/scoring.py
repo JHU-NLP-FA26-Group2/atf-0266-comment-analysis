@@ -3,7 +3,8 @@
 Each distinct text counts once. Macro F1 averages over the labels that show up in the gold
 labels or the predictions, so a label with no examples on either side is left out instead
 of counting as 0. Stance, arguments and the dealer / other role / no role grouping get the
-headline numbers; the three role and demographic buckets get per-label scores. Intervals are 95% percentile bootstraps that resample template families
+headline numbers; the three role and demographic buckets get per-label scores.
+Intervals are 95% percentile bootstraps that resample template families
 (the cluster column of assignments.csv), so texts from one family stay together.
 
     python -m atf_comments.scoring --gold FINAL_TEST_LABELS.csv --pred PREDICTIONS.csv --split test
@@ -190,7 +191,7 @@ def _print_summary(res):
                   f"F1 {_fmt(d['f1'])}  n {d['support']}")
     cm = res["stance"]["confusion_matrix"]
     print("\nstance confusion matrix (rows gold, columns predicted):", cm["labels"])
-    for lab, row in zip(cm["labels"], cm["rows_gold_cols_pred"]):
+    for lab, row in zip(cm["labels"], cm["rows_gold_cols_pred"], strict=True):
         print(f"  {lab:22s} {row}")
 
 

@@ -15,7 +15,7 @@ only way to write empty evidence.
 import argparse
 import re
 
-from .labels import ARGUMENTS, BUCKETS, FIELDS, MULTI, NONE_DISCLOSED, STANCES, join_labels
+from .labels import BUCKETS, FIELDS, MULTI, NONE_DISCLOSED, STANCES, join_labels
 
 NA = "N/A"
 DELIM = " || "

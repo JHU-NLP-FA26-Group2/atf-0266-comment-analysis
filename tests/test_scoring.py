@@ -17,7 +17,7 @@ def frame(rows):
     df = pd.DataFrame(rows, columns=cols)
     for c in cols[3:]:
         df[c] = df[c].map(frozenset)
-    df["role_group"] = [role_group(p, q) for p, q in zip(df["professional_roles"], df["personal_roles"])]
+    df["role_group"] = [role_group(p, q) for p, q in zip(df["professional_roles"], df["personal_roles"], strict=True)]
     return df
 
 

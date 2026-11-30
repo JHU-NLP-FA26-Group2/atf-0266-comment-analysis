@@ -20,7 +20,8 @@ def test_notebook_reopens_a_sheet_whose_rows_are_all_labeled(tmp_path, monkeypat
     sheets = tmp_path / "data" / "labeling_sheets"
     sheets.mkdir(parents=True)
     (tmp_path / "pyproject.toml").write_text("")
-    first = {"comment_id": "c1", "batch": "pilot", "role": "primary", "text": "I worry about gun shops closing.", **row_from_record(SAVED)}
+    first = {"comment_id": "c1", "batch": "pilot", "role": "primary", "text": "I worry about gun shops closing.",
+             **row_from_record(SAVED)}
     with open(sheets / f"labeler_{person}_{part}.csv", "w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=["comment_id", "batch", "role", "text"] + sel.LABEL_COLUMNS, extrasaction="ignore")
         writer.writeheader()
