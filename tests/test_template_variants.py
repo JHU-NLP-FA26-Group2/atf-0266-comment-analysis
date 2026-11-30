@@ -36,6 +36,7 @@ def assignments(tmp_path_factory):
 
 
 def drawn(assignments):
+    """The sampled variants of each family, keyed by the family's name."""
     by_family = defaultdict(list)
     for r in assignments:
         if r["stratum"] == "template_variant":
@@ -44,11 +45,13 @@ def drawn(assignments):
 
 
 def test_big_family_gives_ten_small_families_two_and_identical_copies_none(assignments):
+    """The 120-wording family gives 10 variants, the 4- and 3-wording ones give 2 each, and identical copies give none."""
     counts = {name: len(rows) for name, rows in drawn(assignments).items()}
     assert counts == {"big": sel.VARIANTS_BIG, "smallx": sel.VARIANTS_SMALL, "smally": sel.VARIANTS_SMALL}
 
 
 def test_a_family_stays_in_one_split_and_a_big_family_is_never_test_or_pilot(assignments):
+    """A family's variants share one split, the big family's are in train, none is in the pilot, and splits stay 180, 60, 60."""
     families = drawn(assignments)
     assert all(len({r["split"] for r in rows}) == 1 for rows in families.values())
     assert {r["split"] for r in families["big"]} == {"train"}
@@ -57,4 +60,5 @@ def test_a_family_stays_in_one_split_and_a_big_family_is_never_test_or_pilot(ass
 
 
 def test_weight_is_the_family_wordings_over_the_variants_drawn(assignments):
+    """A variant's weight is the family's number of wordings divided by the variants drawn."""
     assert {float(r["weight"]) for r in drawn(assignments)["big"]} == {12.0}

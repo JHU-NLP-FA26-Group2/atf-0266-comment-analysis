@@ -1,14 +1,11 @@
 """Score model predictions against the final human labels.
 
-Each distinct text counts once. Macro F1 averages over the labels that show up in the gold
-labels or the predictions, so a label with no examples on either side is left out instead
-of counting as 0. Stance, arguments and the dealer / other role / no role grouping get the
-headline numbers; the three role and demographic buckets get per-label scores.
-Intervals are 95% percentile bootstraps that resample template families
-(the cluster column of assignments.csv), so texts from one family stay together.
+Each distinct text counts once. Macro F1 averages over the labels present in the gold or the predictions.
+Stance, arguments and the dealer / other role / no role grouping get the headline numbers; the role and
+demographic buckets get per-label scores. Intervals are 95% percentile bootstraps over template families
+(the cluster column of assignments.csv).
 
-    python -m atf_comments.scoring --gold FINAL_TEST_LABELS.csv --pred PREDICTIONS.csv --split test
-"""
+    python -m atf_comments.scoring --gold FINAL_TEST_LABELS.csv --pred PREDICTIONS.csv --split test"""
 import argparse
 import json
 import logging
@@ -27,10 +24,12 @@ ASSIGNMENTS = "data/labeling_sheets/assignments.csv"
 
 
 def _clean(x):
+    """A score rounded to 4 decimals, with a missing value kept as None."""
     return None if x is None or np.isnan(x) else round(float(x), 4)
 
 
 def single_label_scores(y_true, y_pred, labels):
+    """Macro F1, accuracy, per-label scores and the confusion matrix for a field with one label per text."""
     p, r, f, s = precision_recall_fscore_support(y_true, y_pred, labels=labels, zero_division=np.nan)
     return {
         "macro_f1": None if np.all(np.isnan(f)) else _clean(np.nanmean(f)),
@@ -44,6 +43,7 @@ def single_label_scores(y_true, y_pred, labels):
 
 
 def multi_label_scores(true_sets, pred_sets, labels):
+    """Micro and macro F1 and per-label scores for a field where a text can carry several labels."""
     mlb = MultiLabelBinarizer(classes=labels)
     yt, yp = mlb.fit_transform(true_sets), mlb.transform(pred_sets)
     p, r, f, s = precision_recall_fscore_support(yt, yp, zero_division=np.nan)
@@ -57,6 +57,7 @@ def multi_label_scores(true_sets, pred_sets, labels):
 
 
 def label_counts(df):
+    """How many texts carry each label, for stance, role group and every multi-label field."""
     out = {"stance": dict(Counter(df["stance"])), "role_group": dict(Counter(df["role_group"]))}
     for field, labels in MULTI.items():
         out[field] = {lab: int(sum(lab in s for s in df[field])) for lab in labels}
@@ -100,9 +101,11 @@ def _f1_from_counts(tp, fp, fn):
 def _indicators(m):
     """True/false matrices (texts x labels) for gold and predicted labels, built once for the bootstrap."""
     def onehot(col, labels):
+        """A boolean matrix with one column per label, true where the cell equals that label."""
         return np.array([[v == lab for lab in labels] for v in col], dtype=bool).reshape(len(col), len(labels))
 
     def multihot(col, labels):
+        """A boolean matrix with one column per label, true where the cell's set contains that label."""
         return np.array([[lab in s for lab in labels] for s in col], dtype=bool).reshape(len(col), len(labels))
 
     return {"stance": (onehot(m["stance"], STANCES), onehot(m["stance_pred"], STANCES)),
@@ -144,6 +147,7 @@ def bootstrap(m, n_boot=2000, seed=0):
 
 
 def score(gold, pred, n_boot=2000, seed=0):
+    """Score predictions against the gold labels, with bootstrap intervals that resample template families."""
     m = merge(gold, pred)
     log.info("scoring %d texts from %d families", len(m), m["cluster"].nunique())
     cols = ["stance", *MULTI, "role_group"]
@@ -174,10 +178,12 @@ def add_assignments(gold, path, split=None):
 
 
 def _fmt(x):
+    """A score to three decimals, or n/a when it is missing."""
     return "n/a" if x is None else f"{x:.3f}"
 
 
 def _print_summary(res):
+    """Print the scores and intervals from a score() result."""
     print(f"Texts scored: {res['n_texts']}")
     if res["bootstrap"]:
         print(f"Bootstrap: {res['bootstrap']['n_boot']} draws over {res['bootstrap']['n_families']} families")
@@ -196,6 +202,7 @@ def _print_summary(res):
 
 
 def main(argv=None):
+    """Score a prediction file against the gold labels and print the results, or write them to a file."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--gold", required=True, help="final human labels, one row per comment_id")
     ap.add_argument("--pred", required=True, help="model predictions with the same label columns")

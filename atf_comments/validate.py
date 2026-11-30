@@ -1,17 +1,13 @@
 """Check one annotation against the codebook's 8-field contract (sections 2 and 8.1).
 
-An annotation is a dict with exactly the 8 keys in labels.FIELDS: the three buckets and
-arguments are lists, the rest are strings. validate() returns a list of problems (empty when
-the annotation passes), so the notebook can show them before saving and the LLM code can
-count them as compliance failures.
+An annotation is a dict with exactly the keys in labels.FIELDS: the buckets and arguments are lists, the
+rest strings. validate() returns a list of problems, empty when the annotation passes.
 
-Evidence strings hold entries like [label]: "verbatim quote" joined by " || ". Inside a quote,
-\\" stands for a double quote and \\\\ for a backslash; format_evidence() writes that escaping
-and parse_evidence() reads it, so a " || " inside a quote never splits an entry. "N/A" is the
+Evidence entries look like [label]: "verbatim quote", joined by " || ". A double quote or backslash inside
+a quote is escaped with a backslash (format_evidence() writes it, parse_evidence() reads it). "N/A" is the
 only way to write empty evidence.
 
-    python -m atf_comments.validate SHEET.csv     checks every labeled row of a sheet
-"""
+    python -m atf_comments.validate SHEET.csv     checks every labeled row of a sheet"""
 import argparse
 import re
 
@@ -188,6 +184,7 @@ def validate(record, text):
 def record_from_row(row):
     """A sheet row (text cells, multi-label cells joined with ";") to an annotation dict."""
     def split(v):
+        """A semicolon-separated cell as a list of its non-empty labels."""
         return [p.strip() for p in str(v or "").split(";") if p.strip()]
     return {f: split(row.get(f)) if f in MULTI else str(row.get(f) or "") for f in FIELDS}
 
@@ -198,6 +195,7 @@ def row_from_record(record):
 
 
 def main(argv=None):
+    """Check every labeled row of a sheet against the codebook and print the problems."""
     import csv
 
     ap = argparse.ArgumentParser(description="Check every labeled row of a labeling sheet against the codebook.")

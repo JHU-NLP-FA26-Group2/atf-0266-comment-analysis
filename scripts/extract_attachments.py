@@ -36,10 +36,12 @@ def docx_text(path):
 
 
 def run(*cmd):
+    """Run a command and return its output, raising an error if it fails."""
     return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
 
 
 def ocr_image(path):
+    """The text of an image, read with tesseract."""
     return run("tesseract", path, "-", "-l", "eng")
 
 
@@ -73,6 +75,7 @@ def read_attachment(paths):
 
 
 def main():
+    """Extract the text of every attachment in a zip into one JSONL row per comment."""
     zip_path, out_path = sys.argv[1], sys.argv[2]
     with tempfile.TemporaryDirectory() as tmp:
         with zipfile.ZipFile(zip_path) as zf:

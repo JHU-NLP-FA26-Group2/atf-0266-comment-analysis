@@ -37,11 +37,13 @@ def sheets(tmp_path_factory):
 
 
 def test_long_text_words_are_spread_evenly_across_the_three_people_counting_second_reads(sheets):
+    """Each person gets about the same number of long-text words to read, second reads included."""
     long_words = {p: sum(len(r["text"].split()) for r in rows if len(r["text"].split()) > LONG) for p, rows in sheets.items()}
     assert sum(len(r["text"].split()) > LONG for rows in sheets.values() for r in rows) >= 60
     assert max(long_words.values()) - min(long_words.values()) <= 100
 
 
 def test_no_long_text_is_in_the_pilot(sheets):
+    """With 200 long texts among 600, every pilot row is still no longer than the long-text limit."""
     pilot = [r for rows in sheets.values() for r in rows if r["batch"] == "pilot"]
     assert pilot and all(len(r["text"].split()) <= LONG for r in pilot)

@@ -14,6 +14,7 @@ CASES = {f["id"]: f for f in json.loads((Path(__file__).parent / "fixtures" / "c
 
 
 def test_prompt_is_the_team_prompt_and_names_every_label():
+    """The prompt starts with SYSTEM PROMPT, names the specification, and quotes every label and field name."""
     assert SYSTEM_PROMPT.startswith("SYSTEM PROMPT")
     assert f"SPECIFICATION: {SPEC}" in SYSTEM_PROMPT
     for lab in STANCES + [lab for labels in MULTI.values() for lab in labels] + [NONE_DISCLOSED]:
@@ -23,6 +24,7 @@ def test_prompt_is_the_team_prompt_and_names_every_label():
 
 
 def test_schema_allows_only_the_label_lists():
+    """The schema requires all 8 fields; stance, arguments and each role bucket accept only their codebook labels."""
     schema = RESPONSE_FORMAT["json_schema"]["schema"]
     assert schema["required"] == FIELDS and set(schema["properties"]) == set(FIELDS)
     assert schema["properties"]["stance"]["enum"] == STANCES
@@ -32,6 +34,7 @@ def test_schema_allows_only_the_label_lists():
 
 
 def test_messages_and_test_family_guard():
+    """The request has system, example and user messages, and refuses an example from a test family."""
     ex = {"cluster": "77", "text": CASES["G04"]["comment"], "output": CASES["G04"]["annotation"]}
     msgs = build_messages(CASES["G01"]["comment"], examples=[ex])
     assert [m["role"] for m in msgs] == ["system", "user", "assistant", "user"]
@@ -42,6 +45,7 @@ def test_messages_and_test_family_guard():
 
 
 def test_a_correct_response_has_no_problems_and_reads_back_like_a_sheet(tmp_path):
+    """The G01 fixture parses with no problems, and its prediction row reads back as oppose, a dealer and the prompt version."""
     p = parse_response(json.dumps(CASES["G01"]["annotation"]), CASES["G01"]["comment"])
     assert p["problems"] == []
     path = tmp_path / "pred.csv"
@@ -54,6 +58,7 @@ def test_a_correct_response_has_no_problems_and_reads_back_like_a_sheet(tmp_path
 
 
 def test_a_made_up_quote_is_flagged_but_the_labels_are_kept():
+    """A quote that is not in the comment is flagged, and the labels are kept."""
     out = copy.deepcopy(CASES["G01"]["annotation"])
     out["roles_evidence"] = '[dealer]: "I have run a gun store for 20 years"'
     p = parse_response(out, CASES["G01"]["comment"])
@@ -67,6 +72,7 @@ def test_a_made_up_quote_is_flagged_but_the_labels_are_kept():
     ({"roles": ["dealer"]}, "8 fields"),
 ])
 def test_unscorable_responses_raise(change, match):
+    """A response that cannot be scored raises an error."""
     out = {**CASES["G01"]["annotation"], **change}
     with pytest.raises(ValueError, match=match):
         parse_response(out, CASES["G01"]["comment"])

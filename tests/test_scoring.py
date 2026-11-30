@@ -32,6 +32,7 @@ GOLD = frame([
 
 
 def test_perfect_predictions():
+    """Gold scored against itself gives 1 for stance, arguments and role group, with every interval collapsed to [1, 1]."""
     res = score(GOLD, GOLD.copy(), n_boot=200)
     assert res["n_texts"] == 6
     assert res["stance"]["macro_f1"] == 1.0
@@ -43,6 +44,7 @@ def test_perfect_predictions():
 
 
 def test_stance_macro_matches_sklearn_and_skips_an_unused_label():
+    """Stance macro F1 equals scikit-learn's and leaves out a label that has no examples."""
     pred = ["oppose", "support", "support", "oppose", "oppose", "revisions needed"]
     res = single_label_scores(GOLD["stance"], pred, STANCES)
     assert res["per_label"]["no discernible stance"]["f1"] is None
@@ -51,6 +53,7 @@ def test_stance_macro_matches_sklearn_and_skips_an_unused_label():
 
 
 def test_micro_f1_by_hand():
+    """Two true positives, one false positive (access) and one miss (safety) give micro F1 = 4/6."""
     gold = [frozenset({"safety"}), frozenset({"safety", "rights"}), frozenset()]
     pred = [frozenset({"safety"}), frozenset({"rights"}), frozenset({"access"})]
     res = multi_label_scores(gold, pred, ARGUMENTS)
@@ -60,6 +63,7 @@ def test_micro_f1_by_hand():
 
 
 def test_repeated_or_missing_texts_raise():
+    """A repeated text, or a gold text with no prediction, raises an error."""
     with pytest.raises(ValueError, match="repeated comment_id"):
         merge(pd.concat([GOLD, GOLD.iloc[:1]]), GOLD)
     with pytest.raises(ValueError, match="no prediction"):
@@ -67,10 +71,12 @@ def test_repeated_or_missing_texts_raise():
 
 
 def test_extra_predictions_are_ignored():
+    """Predictions for texts that are not in the gold labels are ignored."""
     assert len(merge(GOLD, pd.concat([GOLD, frame([("zz", "9", "support", [], [], [])])]))) == 6
 
 
 def test_bootstrap_is_repeatable_and_counts_families():
+    """The bootstrap gives the same intervals twice and reports how many families it resamples."""
     pred = GOLD.copy()
     pred["stance"] = ["oppose", "support", "support", "oppose", "oppose", "support"]
     a = score(GOLD, pred, n_boot=300, seed=1)["bootstrap"]
@@ -81,10 +87,13 @@ def test_bootstrap_is_repeatable_and_counts_families():
 
 
 def test_bootstrap_estimates_match_sklearn_scores():
+    """The bootstrap's point estimates equal the plain scores."""
     rng = np.random.default_rng(0)
 
     def random_rows():
+        """Random labels for 80 texts spread over 30 families."""
         def some(labels, most):
+            """A random subset of the labels, with at most `most` of them."""
             return list(rng.choice(labels, rng.integers(0, most + 1), replace=False))
         return [(f"t{i}", str(i % 30), rng.choice(STANCES), some(ARGUMENTS, 2), some(PROFESSIONAL_ROLES, 1),
                  some(PERSONAL_ROLES, 1), some(DEMOGRAPHICS, 1)) for i in range(80)]
@@ -98,12 +107,14 @@ def test_bootstrap_estimates_match_sklearn_scores():
 
 
 def test_texts_without_a_cluster_are_resampled_alone():
+    """A text with no cluster is resampled as a family of its own."""
     gold = GOLD.copy()
     gold["cluster"] = ["1", "", "2", "3", "4", "5"]
     assert merge(gold, GOLD)["cluster"].nunique() == 6
 
 
 def test_command_line_scores_one_split(tmp_path):
+    """Of three texts two are in test: the command line scores only those two, with stance accuracy 0.5."""
     cols = "comment_id,stance,arguments,professional_roles,personal_roles,demographics\n"
     nd = "none disclosed"
     (tmp_path / "gold.csv").write_text(cols + f"a,oppose,safety,dealer,{nd},{nd}\nb,support,access,{nd},{nd},{nd}\n"

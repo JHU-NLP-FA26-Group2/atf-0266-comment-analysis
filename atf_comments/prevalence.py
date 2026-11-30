@@ -1,15 +1,13 @@
 """How common each stance, argument or role is across all submissions, estimated from the labeled sample.
 
-Three views (codebook section 7.2): every submission counts (a large template weighs what it
-is), every distinct text counts once, and every template family counts once. A template family
-is its base wording (identical copies, labeled once in template_clusters.csv) plus its non-identical
-members, which are estimated from the sampled variants coded on their own text. A family with no
-identical copies has no base wording and is estimated from its variants alone. Other texts are
-estimated stratum by stratum from the sample. Texts under 15 words were never sampled, so
-the estimates cover the rest and the share they could move is reported as bounds.
+Three views (codebook section 7.2): every submission counts, every distinct text counts once, every
+template family counts once.
+- A template family is its base wording (identical copies, labeled once in template_clusters.csv) plus its
+  non-identical members, estimated from the sampled variants. With no identical copies, from variants alone.
+- Other texts are estimated stratum by stratum from the sample.
+Texts under 15 words were never sampled; the share they could move is reported as bounds.
 
-    python -m atf_comments.prevalence --labels FINAL_LABELS.csv --field stance
-"""
+    python -m atf_comments.prevalence --labels FINAL_LABELS.csv --field stance"""
 import argparse
 import json
 import logging
@@ -97,6 +95,7 @@ def shares(strata, families, category, multi):
 def resample(strata, families, rng):
     """One bootstrap draw: sampled texts resampled within their stratum, and variants within their family."""
     def pick(items):
+        """Draw as many items as there are, with replacement; an empty list stays empty."""
         return [items[i] for i in rng.integers(0, len(items), len(items))] if items else items
 
     return ({k: {**s, "sample": pick(s["sample"])} for k, s in strata.items()},
@@ -124,6 +123,7 @@ def estimate(pop, assign, labels, family_labels, field, n_boot=1000, seed=0):
 
 
 def main(argv=None):
+    """Estimate prevalence from the files named on the command line and print the result."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--labels", required=True, help="final label file with one row per sampled comment_id")
     ap.add_argument("--field", default="stance", choices=list(FIELDS))
@@ -134,6 +134,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     def read(name):
+        """One of the CSV files in the sheets folder, read as text."""
         return pd.read_csv(f"{args.sheets}/{name}", dtype=str, keep_default_na=False)
 
     pop, assign = read("population.csv"), read("assignments.csv")

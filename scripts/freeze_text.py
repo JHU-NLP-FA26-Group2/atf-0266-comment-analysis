@@ -30,6 +30,7 @@ def fix_ligatures(text):
 
 
 def repeats_body(attachment, body):
+    """True when an attachment's text is a copy of the comment body."""
     return difflib.SequenceMatcher(None, attachment.split(), body.split(), autojunk=False).ratio() >= REPEAT_RATIO
 
 
@@ -43,6 +44,7 @@ def group_exact(texts):
 
 
 def main():
+    """Build the frozen text for every submission and write one row per group of identical texts."""
     comments_path, attachments_path, corrections_path, out_path = sys.argv[1:5]
     with open(corrections_path, encoding="utf-8") as fh:
         corrected = {rec["file"]: rec["text"] for rec in map(json.loads, fh)}

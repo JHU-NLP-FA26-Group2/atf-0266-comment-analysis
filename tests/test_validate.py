@@ -16,21 +16,25 @@ CASES = {f["id"]: f for f in FIXTURES["fixtures"]}
 
 @pytest.mark.parametrize("case_id", sorted(CASES))
 def test_codebook_fixture_passes(case_id):
+    """Every codebook fixture's annotation validates against its own comment with no problems."""
     case = CASES[case_id]
     assert validate(case["annotation"], case["comment"]) == []
 
 
 def test_all_16_fixtures_are_there():
+    """All 16 codebook fixtures are present."""
     assert sorted(CASES) == [f"G{n:02d}" for n in range(1, 17)]
 
 
 def test_a_delimiter_inside_a_quote_does_not_split_it():
+    """Fixture G12 has ' || ' inside a quote: it parses as one evidence entry with the quote intact."""
     entries = parse_evidence(CASES["G12"]["annotation"]["arguments_evidence"])
     assert len(entries) == 1
     assert '"check || ship"' in entries[0][1]
 
 
 def test_evidence_written_and_read_back_is_unchanged():
+    """Evidence with a quoted ' || ', a backslash and an apostrophe survives writing and reading; an empty list is N/A."""
     entries = [("safety", 'He said "no || way" here'), ("access", "back\\slash and ' quote"), ("rights", "plain")]
     s = format_evidence(entries)
     assert s.count(" || ") == 3  # two separators plus the one inside the first quote
@@ -40,6 +44,7 @@ def test_evidence_written_and_read_back_is_unchanged():
 
 @pytest.mark.parametrize("reader", ["csv", "pandas"])
 def test_sheet_rows_survive_a_csv_round_trip(tmp_path, reader):
+    """Sheet rows survive being written and read back as CSV, N/A included."""
     path = tmp_path / "labeler_x_pilot.csv"
     rows = [{"comment_id": cid, "text": c["comment"], **row_from_record(c["annotation"])} for cid, c in CASES.items()]
     with open(path, "w", newline="", encoding="utf-8") as fh:
@@ -63,6 +68,7 @@ def test_sheet_rows_survive_a_csv_round_trip(tmp_path, reader):
 
 
 def broken(case_id, **changes):
+    """Validate a fixture's annotation after changing some of its fields."""
     case = CASES[case_id]
     record = copy.deepcopy(case["annotation"])
     record.update(changes)
@@ -91,11 +97,13 @@ def broken(case_id, **changes):
     ("G13", {"personal_roles": ["firearm_owner", "gun_nut"]}, "unknown labels"),
 ])
 def test_broken_annotations_are_caught(case_id, changes, expected):
+    """Each kind of broken annotation is caught with the expected message."""
     problems = broken(case_id, **changes)
     assert any(expected in p for p in problems), problems
 
 
 def test_missing_or_extra_fields_are_caught():
+    """Dropping 'notes' is reported as missing, and adding a 'roles' field is reported as extra."""
     record = dict(CASES["G02"]["annotation"])
     del record["notes"]
     assert "missing ['notes']" in validate(record, CASES["G02"]["comment"])[0]

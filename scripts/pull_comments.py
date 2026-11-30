@@ -50,6 +50,7 @@ def list_ids(object_id):
 
 
 def main():
+    """Fetch every comment of one document into a JSONL file, resuming where an earlier run stopped."""
     object_id, out_path = sys.argv[1], sys.argv[2]
     budget = int(sys.argv[3]) if len(sys.argv) > 3 else 10**9
     ids, remaining = list_ids(object_id)

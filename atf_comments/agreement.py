@@ -55,6 +55,7 @@ def agreement_report(ratings):
     by_text = list(ratings.groupby("comment_id"))
 
     def alpha(value_of):
+        """Krippendorff's alpha for one way of reading a rating, rounded, or None when it is undefined."""
         a = krippendorff_alpha_nominal([[value_of(r) for _, r in g.iterrows()] for _, g in by_text])
         return None if np.isnan(a) else round(a, 4)
 
@@ -80,6 +81,7 @@ def select(ratings, assignments_path, pilot=False, split=None):
 
 
 def main(argv=None):
+    """Print the agreement report for the sheets, and write it to a file when asked."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--sheets", default=SHEETS, help=f"folder with the labeler_<name>.csv sheets (default {SHEETS})")
     ap.add_argument("--assignments", default=f"{SHEETS}/assignments.csv")

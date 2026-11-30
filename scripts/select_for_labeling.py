@@ -1,25 +1,18 @@
-"""Select comments for hand labeling, split them family-wise and assign primary and second readers.
+"""Select comments for hand labeling and assign splits, primary readers and second readers.
 
 Usage: python3 -I select_for_labeling.py COMMENTS.jsonl OUT_DIR --frozen FROZEN_TEXT.jsonl
        [--n 300] [--pilot 30] [--test 60] [--seed 0]
 
-Steps: read each comment's frozen text (body plus attachment text, from freeze_text.py),
-cluster near-duplicate (template) comments, group reworded campaign
-letters, draw a stratified sample of distinct texts (one per cluster, so no family spans two
-splits), then assign train/dev/test, the pilot, primary readers and second readers following
-the team workflow sheet, and write a pilot sheet and a main sheet per person. Template
-clusters (5 or more comments) are written once for a base label, and a few non-identical wordings
-from each are drawn into the sample to be coded on their own text (VARIANTS_BIG, VARIANTS_SMALL). The keyword
-patterns only help find candidates from rare groups to sample; they are not labels.
+Reads the frozen text (freeze_text.py), groups near-duplicate comments into families, draws a stratified
+sample with one text per family so no family spans two splits, and writes a pilot and a main sheet per
+person following the team workflow sheet.
 
-Families are found in two passes (codebook section 6). Pass 1 joins copy-paste near-duplicates
-by 5-word shingle overlap, and a cut-down or extended copy to the text it sits inside. Pass 2 joins
-reworded versions of one letter, such as the privacy letters received on 2026-08-05, which share most
-of their words but few 5-word runs. It links
-texts of similar length by word-level TF-IDF cosine, with a lower bar for texts received the
-same day, then joins one campaign's groups across days when their average wording matches.
-reworded_families.csv lists what pass 2 joined so the groups can be checked by hand.
-"""
+Families come from two passes (codebook section 6):
+- Pass 1 joins copy-paste near-duplicates (5-word overlap) and cut-down or extended copies.
+- Pass 2 joins reworded versions of one letter. It lists them in reworded_families.csv for a hand check.
+
+Template families (5 or more comments) get one base label, plus a few non-identical wordings drawn into
+the sample (VARIANTS_BIG, VARIANTS_SMALL). The keyword patterns only find candidates from rare groups."""
 import argparse
 import csv
 import hashlib
@@ -80,11 +73,8 @@ def shingles(text, size=5):
 def cluster(rows):
     """Union-find near-duplicate clustering; sets row['cluster'] and row['cluster_size'].
 
-    Exact copies are collapsed first and only distinct texts are compared, so a huge
-    template does not blow up the pairwise step or get skipped. Two texts are joined when
-    their 5-word runs overlap by JACCARD, or when one is a cut-down or extended copy of the
-    other (CONTAINED of the shorter text's runs sit inside the longer one).
-    """
+    Exact copies collapse first so a huge template stays cheap. Texts join when their 5-word runs overlap by
+    JACCARD, or when CONTAINED of the shorter text's runs sit inside the longer one (a cut-down or extended copy)."""
     key_of = [" ".join(re.sub(r"[^a-z0-9 ]", "", r["text"].lower()).split()) for r in rows]
     members = defaultdict(list)
     for i, key in enumerate(key_of):
@@ -93,6 +83,7 @@ def cluster(rows):
     parent = list(range(len(keys)))
 
     def find(x):
+        """The root of x's group, shortening the path as it goes."""
         while parent[x] != x:
             parent[x] = parent[parent[x]]
             x = parent[x]
@@ -121,6 +112,7 @@ def cluster(rows):
 
 
 def words(text):
+    """The lowercase words of a text, with punctuation removed."""
     return re.sub(r"[^a-z0-9 ]", " ", text.lower()).split()
 
 
@@ -136,12 +128,14 @@ def tfidf(docs):
 
 
 def cosine(a, b):
+    """The dot product of two sparse word-weight vectors."""
     if len(a) > len(b):
         a, b = b, a
     return sum(x * b.get(w, 0.0) for w, x in a.items())
 
 
 def centroid(vecs):
+    """The sum of several word-weight vectors, scaled to unit length."""
     total = Counter()
     for v in vecs:
         total.update(v)
@@ -150,15 +144,12 @@ def centroid(vecs):
 
 
 def group_reworded(rows):
-    """Pass 2: join pass-1 families that are reworded versions of one letter.
+    """Pass 2: join pass-1 families that are reworded versions of one letter; one review row per family changed.
 
-    Compares one text per family (texts under MIN_WORDS are left alone). Two families with
-    lengths within REWORDED_LENGTH are linked when their word-level cosine is at least
-    ANY_DAY_COSINE, or at least REWORDED_COSINE if they were received the same day. Texts from
-    two different named organizations are never linked. Groups of CAMPAIGN_MIN or more are then
-    joined across days when their average wording reaches CAMPAIGN_COSINE. Updates cluster and
-    cluster_size and returns one review row per family pass 2 changed.
-    """
+    Compares one text per family by word-level cosine (ANY_DAY_COSINE, or REWORDED_COSINE if received the same
+    day), never across two named organizations, and skips texts under MIN_WORDS or lengths further apart than
+    REWORDED_LENGTH. Groups of CAMPAIGN_MIN or more then merge across days at CAMPAIGN_COSINE. Updates cluster
+    and cluster_size in place."""
     first = {}
     for r in rows:
         first.setdefault(r["cluster"], r)
@@ -168,6 +159,7 @@ def group_reworded(rows):
     parent = list(range(len(fams)))
 
     def find(x):
+        """The root of x's group, shortening the path as it goes."""
         while parent[x] != x:
             parent[x] = parent[parent[x]]
             x = parent[x]
@@ -224,6 +216,7 @@ def spread(items, k, load, second=False):
     size = len(items) // k
     chunks = [[] for _ in range(k)]
     def words_of(r):
+        """The number of words in a row's text."""
         return len(r["text"].split())
 
     for r in sorted((r for r in items if words_of(r) > LONG_WORDS), key=lambda r: -words_of(r)):
@@ -256,6 +249,7 @@ def write_csv(path, rows, fields):
 
 
 def main():
+    """Select the sample, assign splits and readers, and write the sheets and the files that describe them."""
     ap = argparse.ArgumentParser()
     ap.add_argument("comments")
     ap.add_argument("out_dir")

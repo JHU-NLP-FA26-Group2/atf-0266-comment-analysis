@@ -23,6 +23,7 @@ def run(pop_rows, sampled, labels, family_labels=None, field="stance", **kw):
 
 
 def test_variants_replace_the_base_label_for_the_non_identical_members_of_a_family():
+    """Sampled variants, not the base label, give the share for a family's non-identical members."""
     rows = template("A", copies=6, others=4)
     out = run(rows, [("A-v0", "template_variant"), ("A-v1", "template_variant")],
               {"A-v0": "oppose", "A-v1": "oppose"}, {"A": {"stance": "support"}})
@@ -33,6 +34,7 @@ def test_variants_replace_the_base_label_for_the_non_identical_members_of_a_fami
 
 
 def test_a_big_sample_text_counts_for_all_the_submissions_in_its_cluster():
+    """A sampled text counts for every submission in its cluster."""
     rows = [(f"s{i}-{j}", f"c{i}", size, f"x{i}", "pool", "other") for i, size in enumerate([1, 3, 1, 1]) for j in range(size)]
     out = run(rows, [("s0-0", "other"), ("s1-0", "other")], {"s0-0": "oppose", "s1-0": "support"})
     assert out["oppose"]["submissions"]["estimate"] == pytest.approx(0.25)  # 1 of the 4 sampled submissions
@@ -42,6 +44,7 @@ def test_a_big_sample_text_counts_for_all_the_submissions_in_its_cluster():
 
 
 def test_a_template_family_counts_once_in_the_family_view_however_many_submissions_it_has():
+    """A 100-copy support family and a 5-copy oppose family: oppose is 5 of 105 submissions but 1 of 2 families."""
     rows = template("A", copies=100, others=0) + template("B", copies=5, others=0)
     out = run(rows, [], {}, {"A": {"stance": "support"}, "B": {"stance": "oppose"}})
     assert out["oppose"]["submissions"]["estimate"] == pytest.approx(5 / 105, abs=1e-3)
@@ -49,27 +52,32 @@ def test_a_template_family_counts_once_in_the_family_view_however_many_submissio
 
 
 def test_short_texts_widen_the_bounds():
+    """A 10-submission family plus 2 short texts never sampled: oppose is 4 of 12 at the least and 6 of 12 at the most."""
     rows = template("A", copies=6, others=4) + [(f"short{i}", f"s{i}", 1, f"s{i}", "short", "") for i in range(2)]
     out = run(rows, [("A-v0", "template_variant")], {"A-v0": "oppose"}, {"A": {"stance": "support"}})
     assert out["oppose"]["submissions_with_short_bounds"] == [pytest.approx(4 / 12, abs=1e-3), pytest.approx(6 / 12, abs=1e-3)]
 
 
 def test_a_sampled_text_without_a_label_is_refused():
+    """A sampled text with no label raises an error."""
     with pytest.raises(ValueError, match="no label"):
         run(template("A", copies=6, others=4), [("A-v0", "template_variant")], {"A-v0": None}, {"A": {"stance": "support"}})
 
 
 def test_a_family_with_non_identical_members_but_no_sampled_variant_is_refused():
+    """A family with non-identical members but no sampled variant raises an error."""
     with pytest.raises(ValueError, match="no sampled variant"):
         run(template("A", copies=6, others=4), [], {}, {"A": {"stance": "support"}})
 
 
 def test_a_family_without_a_base_stance_is_refused():
+    """A family with identical copies but no base stance raises an error."""
     with pytest.raises(ValueError, match="no base stance"):
         run(template("A", copies=10, others=0), [], {}, {"A": {"stance": None}})
 
 
 def test_a_multi_label_field_counts_a_text_in_every_label_it_has():
+    """In a multi-label field a text counts toward every label it carries."""
     rows = template("A", copies=6, others=4)
     out = run(rows, [("A-v0", "template_variant"), ("A-v1", "template_variant")],
               {"A-v0": frozenset({"safety", "access"}), "A-v1": frozenset()},
@@ -80,6 +88,7 @@ def test_a_multi_label_field_counts_a_text_in_every_label_it_has():
 
 
 def test_a_variant_shared_by_several_submissions_weighs_what_it_stands_for():
+    """A variant shared by several submissions weighs as many as it stands for."""
     rows = template("A", copies=6, others=0) + [(f"A-v{i}", "A", 10, "A-t1", "template", "") for i in range(3)] \
         + [("A-w0", "A", 10, "A-t2", "template", "")]
     out = run(rows, [("A-v0", "template_variant"), ("A-w0", "template_variant")],
@@ -89,6 +98,7 @@ def test_a_variant_shared_by_several_submissions_weighs_what_it_stands_for():
 
 
 def test_the_interval_widens_when_the_sampled_variants_disagree():
+    """Two sampled variants that disagree (oppose, support) give an interval with the estimate strictly inside it."""
     rows = template("A", copies=2, others=8)
     out = run(rows, [("A-v0", "template_variant"), ("A-v1", "template_variant")],
               {"A-v0": "oppose", "A-v1": "support"}, {"A": {"stance": "support"}})
@@ -97,12 +107,14 @@ def test_the_interval_widens_when_the_sampled_variants_disagree():
 
 
 def test_a_stratum_without_a_sampled_text_is_refused():
+    """A stratum with no sampled text raises an error."""
     rows = [(f"s{i}", f"c{i}", 1, f"x{i}", "pool", "other") for i in range(3)]
     with pytest.raises(ValueError, match="no sampled text"):
         run(rows, [], {})
 
 
 def test_a_family_with_no_identical_copies_needs_no_base_stance_and_is_estimated_from_its_variants():
+    """A family of 5 unique wordings with no base stance and two oppose variants comes out 100% oppose in every view."""
     out = run(template("A", copies=0, others=5), [("A-v0", "template_variant"), ("A-v1", "template_variant")],
               {"A-v0": "oppose", "A-v1": "oppose"}, {"A": {"stance": None}})
     assert all(out["oppose"][view]["estimate"] == 1.0 for view in ("submissions", "texts", "families"))

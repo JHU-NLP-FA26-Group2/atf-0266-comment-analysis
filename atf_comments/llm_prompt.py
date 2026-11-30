@@ -23,6 +23,7 @@ USER_TEMPLATE = 'Comment:\n"""\n{text}\n"""'
 
 
 def _label_list(labels):
+    """A JSON-schema array of strings limited to the given labels."""
     return {"type": "array", "items": {"type": "string", "enum": labels}}
 
 
@@ -71,11 +72,8 @@ def build_messages(text, examples=None, test_clusters=()):
 def parse_response(raw, text):
     """Read one JSON response and check it against the codebook and the comment text.
 
-    Returns {"record": the 8 fields, "problems": validate() messages}. A response that cannot be
-    scored at all (not JSON, missing fields, a stance or label outside the lists) raises
-    ValueError. Quote and note problems are returned, and the labels are kept, so the
-    compliance rate can be reported next to the scores.
-    """
+    Returns {"record": the 8 fields, "problems": validate() messages}. Raises ValueError when it cannot be
+    scored (not JSON, missing fields, a label outside the lists); quote and note problems are returned instead."""
     out = json.loads(raw) if isinstance(raw, str) else raw
     if not isinstance(out, dict) or set(out) != set(FIELDS):
         raise ValueError(f"response does not have the 8 fields: {sorted(out) if isinstance(out, dict) else type(out)}")

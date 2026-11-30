@@ -14,6 +14,7 @@ SAVED = {"stance": "oppose", "arguments": ["safety"], "arguments_evidence": '[sa
 
 
 def test_notebook_reopens_a_sheet_whose_rows_are_all_labeled(tmp_path, monkeypatch):
+    """The labeling notebook opens a sheet whose rows are all labeled, at its first row."""
     cells = [c for c in json.loads(NOTEBOOK.read_text(encoding="utf-8"))["cells"] if c["cell_type"] == "code"]
     setup = "".join(cells[0]["source"])
     person, part = (re.search(rf'^{name} = "(\w+)"', setup, re.M).group(1) for name in ("PERSON", "PART"))

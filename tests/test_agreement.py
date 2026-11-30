@@ -19,10 +19,12 @@ UNITS = [[c[u] for c in CODERS if c[u] is not None] for u in range(12)]
 
 
 def test_published_example():
+    """Krippendorff's alpha reproduces the published worked example (0.743)."""
     assert round(krippendorff_alpha_nominal(UNITS), 3) == 0.743
 
 
 def test_matches_krippendorff_package():
+    """Our alpha equals the krippendorff package's on the same ratings."""
     kd = pytest.importorskip("krippendorff")
     data = np.array([[np.nan if v is None else v for v in c] for c in CODERS], dtype=float)
     assert math.isclose(krippendorff_alpha_nominal(UNITS),
@@ -30,12 +32,14 @@ def test_matches_krippendorff_package():
 
 
 def test_perfect_and_undefined():
+    """Units that fully agree give 1.0; units with no variation, or none rated twice, give NaN."""
     assert krippendorff_alpha_nominal([["a", "a"], ["b", "b"]]) == 1.0
     assert math.isnan(krippendorff_alpha_nominal([["a", "a"], ["a", "a"]]))
     assert math.isnan(krippendorff_alpha_nominal([["a"], ["b"]]))
 
 
 def write_sheets(folder):
+    """Write pilot and main sheets for three people over pilot texts p1 to p3 and test text t1, plus assignments.csv."""
     cols = ["comment_id", "batch", "role", "text"] + FIELDS
     sheets = {  # comment_id, stance, arguments, professional_roles, personal_roles
         "beks": [["p1", "oppose", "safety", "dealer", "none disclosed"],
@@ -57,6 +61,7 @@ def write_sheets(folder):
 
 
 def test_pilot_report_from_sheets(tmp_path):
+    """The pilot report counts the texts that have two or more ratings."""
     write_sheets(tmp_path)
     ratings = select(load_sheets(tmp_path), tmp_path / "assignments.csv", pilot=True)
     res = agreement_report(ratings)
@@ -69,6 +74,7 @@ def test_pilot_report_from_sheets(tmp_path):
 
 
 def test_unrated_rows_are_left_out(tmp_path):
+    """Rows without a stance are not counted as ratings."""
     write_sheets(tmp_path)
     ratings = select(load_sheets(tmp_path), tmp_path / "assignments.csv", split="test")
     assert list(ratings["annotator"]) == ["beks"]

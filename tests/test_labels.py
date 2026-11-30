@@ -14,6 +14,7 @@ NOTEBOOK = Path(__file__).resolve().parents[1] / "notebooks" / "label.ipynb"
 
 
 def test_label_lists_have_the_codebook_sizes():
+    """4 stances, 12 arguments, 14, 13 and 11 bucket labels counting none disclosed, 8 fields, and no label name used twice."""
     # codebook section 2.1: 4 stances, 12 arguments, 14 / 13 / 11 bucket labels counting none disclosed
     assert len(STANCES) == 4 and len(ARGUMENTS) == 12
     assert [len(labels) + 1 for labels in BUCKETS.values()] == [14, 13, 11]
@@ -24,6 +25,7 @@ def test_label_lists_have_the_codebook_sizes():
 
 
 def test_the_notebook_takes_its_options_from_the_package():
+    """The notebook imports its lists from labels and validate, and defines no STANCE or ROLES list of its own."""
     code = "".join(src for c in json.loads(NOTEBOOK.read_text(encoding="utf-8"))["cells"]
                    if c["cell_type"] == "code" for src in c["source"])
     assert "from atf_comments.labels import" in code and "from atf_comments.validate import" in code
@@ -31,6 +33,7 @@ def test_the_notebook_takes_its_options_from_the_package():
 
 
 def test_the_notebook_imports_work_without_the_scoring_libraries():
+    """The notebook's imports still work when pandas, numpy and scikit-learn are missing."""
     blocked = "import sys; sys.modules.update(pandas=None, numpy=None, sklearn=None); "
     done = subprocess.run([sys.executable, "-c", blocked + "import atf_comments.labels, atf_comments.validate"],
                           cwd=NOTEBOOK.parents[1], capture_output=True, text=True)
@@ -38,6 +41,7 @@ def test_the_notebook_imports_work_without_the_scoring_libraries():
 
 
 def test_stance_cells():
+    """'Revisions Needed' parses despite its case; a blank cell is None, and 'mixed/conditional' is an unknown stance."""
     assert parse_stance("Revisions Needed") == "revisions needed"
     assert parse_stance(" no  discernible stance ") == "no discernible stance"
     assert parse_stance("") is None
@@ -46,6 +50,7 @@ def test_stance_cells():
 
 
 def test_multi_label_cells():
+    """'safety;dealer_economics' gives two labels; blank and 'none disclosed' give none; unknown 'veteran' raises."""
     assert parse_multi("safety;dealer_economics", ARGUMENTS, "arguments") == {"safety", "dealer_economics"}
     assert parse_multi("", ARGUMENTS, "arguments") == frozenset()
     assert parse_multi("none disclosed", PROFESSIONAL_ROLES, "professional_roles") == frozenset()
@@ -54,6 +59,7 @@ def test_multi_label_cells():
 
 
 def test_role_group_dealer_first_and_demographics_left_out():
+    """A dealer outranks other roles, and demographics do not count as a role."""
     assert role_group({"dealer", "lawyer"}, {"firearm_owner"}) == "dealer"
     assert role_group({"lawyer"}, set()) == "other role"
     assert role_group(set(), {"parent_caregiver"}) == "other role"
@@ -61,11 +67,13 @@ def test_role_group_dealer_first_and_demographics_left_out():
 
 
 def test_join_keeps_the_codebook_order():
+    """Joined labels come out in codebook order."""
     assert join_labels({"rights", "screening", "access"}) == "screening;access;rights"
     assert join_labels({"man", "dealer", "firearm_owner"}) == "dealer;firearm_owner;man"
 
 
 def test_sheets_get_the_annotator_from_the_file_name(tmp_path):
+    """Each sheet's annotator comes from its file name, and a person's pilot and main sheets share one."""
     cols = ["comment_id", "batch", "role", "text"] + FIELDS
     for name, cid, stance in [("beks_main", "c2", "support"), ("beks_pilot", "c1", "oppose"), ("david_pilot", "c1", "")]:
         pd.DataFrame([[cid, "pilot", "primary", "text", stance, "safety", '[safety]: "x"', "none disclosed",

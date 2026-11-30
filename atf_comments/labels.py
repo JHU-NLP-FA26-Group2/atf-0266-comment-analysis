@@ -39,10 +39,12 @@ ROLE_GROUPS = ["dealer", "other role", "no role"]
 
 
 def _norm(value):
+    """The value as lowercase text with runs of whitespace collapsed."""
     return re.sub(r"\s+", " ", str(value)).strip().lower()
 
 
 def _blank(value):
+    """True for a missing value, NaN or a cell that holds only whitespace."""
     return value is None or (isinstance(value, float) and math.isnan(value)) or _norm(value) == ""
 
 
