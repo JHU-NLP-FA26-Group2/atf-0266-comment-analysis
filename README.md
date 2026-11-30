@@ -10,7 +10,7 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-With uv: `uv venv .venv && uv pip install --python .venv -r requirements.txt`. With conda: `conda env create -f environment.yml && conda activate atf-comments` (Python 3.12, then the same `requirements.txt`). Open `notebooks/label.ipynb` in Jupyter Lab and pick the "Python 3 (ipykernel)" kernel from this environment. Run the tests with `python -m pytest` and the linter with `ruff check`; its settings are in `pyproject.toml`.
+With uv: `uv venv .venv && uv pip install --python .venv -r requirements.txt`. With conda: `conda env create -f environment.yml && conda activate atf-comments` (Python 3.12, then the same `requirements.txt`). Open `notebooks/label.ipynb` in Jupyter Lab and pick the "Python 3 (ipykernel)" kernel from this environment. Run the tests with `python -m pytest` and the linter with `ruff check`; its settings are in `pyproject.toml`. The BERT model needs torch and transformers on top of that: `pip install -r requirements-bert.txt`. Nothing else uses them.
 
 ## Layout
 
@@ -28,7 +28,11 @@ With uv: `uv venv .venv && uv pip install --python .venv -r requirements.txt`. W
 | `atf_comments/agreement.py` | Krippendorff's alpha on the original double-coded ratings, for the pilot or the test overlap. |
 | `atf_comments/prevalence.py` | How common each stance, argument or role is across all 3,582 submissions, estimated from the labeled sample in three views (every submission, every distinct text, every template family) with 95% bootstrap intervals. Needs the final labels and, in `template_clusters.csv`, the base label of each template family that has identical copies (11 of the 18). The other 7, where every wording is different, are estimated from their sampled variants and need no base label. The intervals are percentile bootstraps and run a few points optimistic in simulations on this population (about 92 to 97% coverage for a nominal 95%). Texts under 15 words were never sampled, so the estimate covers the rest and reports bounds for them. |
 | `atf_comments/llm_prompt.py` | The zero-shot prompt in `atf_comments/prompts/`, its JSON output format, and the parser that checks a response and turns it into a prediction row. |
-| `tests/` | Checks that the sheets follow the workflow plan, that reworded letters end up in one family, that the 16 codebook examples (G01 to G16, in `tests/fixtures/`) pass the validator, and that the scoring and alpha are right. |
+| `atf_comments/dataset.py` | What the models read: each sampled text's frozen text, and the primary reads for the train and dev texts labeled so far. Test labels are never read here. |
+| `atf_comments/models.py` | The majority baseline, TF-IDF with logistic regression, and BERT. Picks C on dev and writes dev and test predictions. |
+| `atf_comments/bert.py` | The BERT model's two parts: frozen BERT embeddings (long texts are read in 512-token chunks, so nothing is cut off) and the one-layer PyTorch classifier trained on them. |
+| `atf_comments/llm_run.py` | Sends the prompt and each sampled text to an OpenAI-style chat API, keeps the raw responses so a rerun only pays for new texts, and writes a predictions file. |
+| `tests/` | Checks that the sheets follow the workflow plan, that reworded letters end up in one family, that the 16 codebook examples (G01 to G16, in `tests/fixtures/`) pass the validator, that the scoring and alpha are right, and that the models train on train and dev labels only. |
 | `data/` | `online_sales_0266.zip` is the full comment export (3,584 comments, 0.9 MB) and is tracked, so nobody has to re-run the download. Unzip it in place (double-click, or `unzip data/online_sales_0266.zip -d data`). `attachments.zip` holds the 62 attachment files for 41 comments (11 MB) and the link list. Regulations.gov blocks scripted downloads of attachments, so this copy is the only practical source. Unzip it the same way. The labeling sheets and everything else here are not tracked. `frozen_text.zip` is the text that gets coded (see `scripts/freeze_text.py`), 2,559 distinct texts, and `ocr_corrections.jsonl` holds the person-reviewed OCR text it uses; unzip the former the same way. |
 
 ## Labeling
@@ -38,6 +42,23 @@ Each person has two sheets in `data/labeling_sheets/`: `labeler_<name>_pilot.csv
 Each row gets the codebook's 8 fields: `stance`, `arguments`, `arguments_evidence`, `professional_roles`, `personal_roles`, `demographics`, `roles_evidence` and `notes`. Multi-label cells are joined with `;`, evidence entries look like `[label]: "exact words"` joined by ` || `, and empty evidence is `N/A`.
 
 From each template family that has non-identical wordings, the sampler also draws 10 of them (for the four big families, which go to train) or 2 (for the rest) into the 300. Each is coded on its own text and a family always stays in one split. Texts over 2,500 words are not cut, and none are in the pilot. They are dealt out so each person gets about the same number of words of them to read. Regenerating the sheets overwrites everyone's labels, so run `select_for_labeling.py` only before labeling starts: `python scripts/select_for_labeling.py data/online_sales_0266.jsonl data/labeling_sheets --frozen data/frozen_text.jsonl`. The default seed reproduces the current sheets. It also writes `template_clusters.csv` (families of 5 or more comments; each gets one base label for the stance and arguments its members share) and `reworded_families.csv` (what the reworded-letter pass joined, for a check by hand). `population.csv` lists every submission with its family, exact-text group and stratum, for the prevalence estimates.
+
+## Models
+
+Run these from the repo root once some train texts are labeled. They read the frozen text and the primary reads in `data/labeling_sheets`, and they write to `data/predictions`, never to the sheets folder.
+
+```bash
+python -m atf_comments.models majority
+python -m atf_comments.models tfidf
+python -m atf_comments.models bert                      # needs requirements-bert.txt
+python -m atf_comments.llm_run --model MODEL --pilot    # needs OPENAI_API_KEY in the environment
+```
+
+No model is fixed in the code, so the choice can wait and models can be swapped. The trained models are listed by name in `FEATURES` in `atf_comments/models.py`, and another one is a class with `fit` and `transform` plus one more entry there. The LLM is whatever `--model` names. `--url` points the run at another provider or a local server that takes OpenAI-style chat requests, and `--key-env` names the environment variable that holds its key. Every output file carries the model's name, so runs from different models sit side by side and are scored the same way.
+
+The BERT model reads each text with `bert-base-uncased`, which is never trained. The first run downloads it from Hugging Face (about 420 MB). A text's embedding is the mean over every token. BERT reads 512 tokens at once, so the 45 sampled texts longer than that are read in chunks and nothing is cut off. Reading all 300 texts takes about a minute on a CPU. The classifier is one linear layer trained in PyTorch on the same loss, with the same C, as the TF-IDF model's logistic regression, so the two models differ only in how they read the text. When BERT loads it lists its pretraining heads as unexpected keys. This model does not use them. To try another encoder, change `encoder` in `atf_comments/bert.py`.
+
+Each trained model writes `<model>_dev.csv` (from a model that saw train only), `<model>_dev_scores.json`, `<model>_test.csv` (refit on train and dev) and `<model>_settings.json`. Test labels are not used in training or tuning. Score the test file with the scoring command below once the final test labels are released. Each family counts once in training, because many train texts are variants of a few template letters (`--each-text` turns that off). The LLM run takes `--pilot` or `--split`, and a response it still cannot read after three tries is written as no discernible stance and counted in the log.
 
 ## Agreement and scoring
 

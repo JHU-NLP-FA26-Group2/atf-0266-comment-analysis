@@ -1,0 +1,5 @@
+# The BERT model (python -m atf_comments.models bert). Nothing else needs these, and their tests are skipped without them.
+# The first run downloads the encoder weights from Hugging Face (bert-base-uncased, about 420 MB).
+-r requirements.txt
+torch==2.15.0
+transformers==5.24.1
