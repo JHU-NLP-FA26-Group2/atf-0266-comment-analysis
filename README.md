@@ -10,7 +10,7 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-With uv: `uv venv .venv && uv pip install --python .venv -r requirements.txt`. Open `notebooks/label.ipynb` in Jupyter Lab and pick the "Python 3 (ipykernel)" kernel from this environment. Run the tests with `python -m pytest` and the linter with `ruff check`; its settings are in `pyproject.toml`.
+With uv: `uv venv .venv && uv pip install --python .venv -r requirements.txt`. With conda: `conda env create -f environment.yml && conda activate atf-comments` (Python 3.12, then the same `requirements.txt`). Open `notebooks/label.ipynb` in Jupyter Lab and pick the "Python 3 (ipykernel)" kernel from this environment. Run the tests with `python -m pytest` and the linter with `ruff check`; its settings are in `pyproject.toml`.
 
 ## Layout
 
