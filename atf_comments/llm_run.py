@@ -1,9 +1,11 @@
 """Run the LLM prompt over sampled texts and write a predictions file.
 
-Raw responses are kept in a cache file named after the model and the prompt, so a rerun only
-pays for texts it has not seen, and a changed prompt or example set starts a new cache. A
-response that still cannot be read after a few tries is written as no discernible stance with
-no labels and counted, so every text gets scored.
+Contact details and signature names are taken out of each text first (redact.py), and the
+model's quotes are checked against the redacted text it was sent. Raw responses are kept in a
+cache file named after the model and the prompt, so a rerun only pays for texts it has not
+seen, and a changed prompt, example set or redaction asks again. A response that still cannot
+be read after a few tries is written as no discernible stance with no labels and counted, so
+every text gets scored.
 
     python -m atf_comments.llm_run --model MODEL --pilot --out data/predictions
     python -m atf_comments.llm_run --model MODEL --split dev --out data/predictions
@@ -28,6 +30,7 @@ from collections import Counter
 from . import dataset
 from .labels import FIELDS, NONE_DISCLOSED
 from .llm_prompt import EXAMPLES, RESPONSE_FORMAT, SYSTEM_PROMPT, USER_TEMPLATE, build_messages, parse_response, to_prediction_row
+from .redact import redact
 
 log = logging.getLogger(__name__)
 
@@ -81,31 +84,41 @@ def openai_client(model, temperature=None, url=URL, waits=(2, 8, 30), key_env=KE
     return complete
 
 
+def sent_id(text):
+    """Short hash of the exact text a response was made for."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
 def run(texts, complete, cache, model, examples=None, test_clusters=()):
     """One prediction row per text. Returns (rows, comment_ids whose response could not be read).
 
-    texts has comment_id and text columns. cache is a JSON-lines file of raw responses that is
-    read first and added to as new responses come in.
+    texts has comment_id and text columns. Each text is redacted first: the model is sent the
+    redacted text and its quotes are checked against that same text. cache is a JSON-lines file
+    of raw responses that is read first and added to as new responses come in. A cached response
+    is reused only if it was made for the same redacted text, so a change to the redaction asks
+    again for the texts it changes.
     """
     seen = {}
     if os.path.exists(cache):
         with open(cache, encoding="utf-8") as fh:
-            seen = {r["comment_id"]: r["raw"] for r in map(json.loads, fh)}
+            seen = {(r["comment_id"], r.get("sent")): r["raw"] for r in map(json.loads, fh)}
     rows, unread = [], []
     with open(cache, "a", encoding="utf-8") as fh:
         for cid, text in zip(texts["comment_id"], texts["text"], strict=True):
-            raw, parsed, error = seen.get(cid), None, ""
+            sent = redact(text)
+            key = (cid, sent_id(sent))
+            raw, parsed, error = seen.get(key), None, ""
             for _ in range(TRIES):
                 fresh = raw is None
                 if fresh:
-                    raw = complete(build_messages(text, examples, test_clusters))
+                    raw = complete(build_messages(sent, examples, test_clusters))
                 try:
-                    parsed = parse_response(raw, text)
+                    parsed = parse_response(raw, sent)
                 except (ValueError, TypeError, KeyError) as e:
                     error, raw = str(e), None
                     continue
                 if fresh:
-                    fh.write(json.dumps({"comment_id": cid, "raw": raw}, ensure_ascii=False) + "\n")
+                    fh.write(json.dumps({"comment_id": cid, "sent": key[1], "raw": raw}, ensure_ascii=False) + "\n")
                     fh.flush()
                 break
             if parsed is None:

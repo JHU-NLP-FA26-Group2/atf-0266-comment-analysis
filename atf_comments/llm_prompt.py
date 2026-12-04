@@ -5,7 +5,7 @@ The system prompt is the team's zero-shot prompt (prompts/ATF-2026-0266_ZeroShot
 specification 1.0-flat-2026-11-21), read word for word. The model returns the codebook's 8 fields,
 and every response is checked with validate.py, so made-up quotes and missing notes are counted
 instead of silently kept. Few-shot examples can be added after the pilot review; they never
-come from test families.
+come from test families. Comment texts are redacted (redact.py) as they are put into a message.
 
     python -m atf_comments.llm_prompt      prints the system prompt
 """
@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 from .labels import ARGUMENTS, BUCKETS, FIELDS, MULTI, NONE_DISCLOSED, SPEC, STANCES
+from .redact import redact
 from .validate import row_from_record, validate
 
 PROMPT_FILE = Path(__file__).parent / "prompts" / "ATF-2026-0266_ZeroShot_Prompt_v1.0_Master.txt"
@@ -56,16 +57,19 @@ EXAMPLES = []
 
 def build_messages(text, examples=None, test_clusters=()):
     """Chat messages for one comment: the system prompt, any few-shot examples as
-    user/assistant turns, then the comment."""
+    user/assistant turns, then the comment.
+
+    Every comment text goes through redact() here, so no message carries contact details. Check a
+    response against redact(text), which is the text the model saw."""
     examples = EXAMPLES if examples is None else examples
     leaked = [ex["cluster"] for ex in examples if str(ex["cluster"]) in {str(c) for c in test_clusters}]
     if leaked:
         raise ValueError(f"few-shot examples come from test families: {leaked}")
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
     for ex in examples:
-        messages.append({"role": "user", "content": USER_TEMPLATE.format(text=ex["text"])})
+        messages.append({"role": "user", "content": USER_TEMPLATE.format(text=redact(ex["text"]))})
         messages.append({"role": "assistant", "content": json.dumps(ex["output"], ensure_ascii=False)})
-    messages.append({"role": "user", "content": USER_TEMPLATE.format(text=text)})
+    messages.append({"role": "user", "content": USER_TEMPLATE.format(text=redact(text))})
     return messages
 
 
