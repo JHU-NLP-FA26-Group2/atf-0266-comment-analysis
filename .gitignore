@@ -7,6 +7,7 @@
 !/data/ocr_corrections.jsonl
 !/data/pilot_originals/
 !/data/main_labels/
+!/data/adjudication/
 
 .venv/
 .env
