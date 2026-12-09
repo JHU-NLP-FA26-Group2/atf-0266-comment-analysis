@@ -33,7 +33,7 @@ With uv: `uv venv .venv && uv pip install --python .venv -r requirements.txt`. W
 | `atf_comments/labels.py` | The codebook's 8 fields and label lists (the notebook's options come from here) and readers for the sheets, final labels and predictions. |
 | `atf_comments/validate.py` | Checks an annotation against the codebook contract: allowed labels, none disclosed on its own, a word-for-word quote for every label, the required notes and N/A. `python -m atf_comments.validate SHEET.csv` checks a whole sheet. |
 | `atf_comments/scoring.py` | Scores model predictions against the final test labels, with bootstrap intervals that resample template families. |
-| `atf_comments/agreement.py` | Krippendorff's alpha on the original double-coded ratings, for the pilot or the test overlap. |
+| `atf_comments/agreement.py` | Agreement on the original double-coded ratings, for the pilot or the test overlap: Krippendorff's alpha, and for each label the positive counts, the 2 x 2 cells, raw, positive and negative agreement, plus the SAFETY and LEGAL rollups (codebook section 7.3). An undefined metric is written as null. |
 | `atf_comments/prevalence.py` | How common each stance, argument or role is across all 3,582 submissions, estimated from the labeled sample in three views (every submission, every distinct text, every template family) with 95% bootstrap intervals. Needs the final labels and, in `template_clusters.csv`, the base label of each template family that has identical copies (11 of the 18). The other 7, where every wording is different, are estimated from their sampled variants and need no base label. The intervals are percentile bootstraps and run a few points optimistic in simulations on this population (about 92 to 97% coverage for a nominal 95%). Texts under 15 words were never sampled, so the estimate covers the rest and reports bounds for them. |
 | `atf_comments/llm_prompt.py` | The zero-shot prompt in `atf_comments/prompts/`, its JSON output format, and the parser that checks a response and turns it into a prediction row. |
 | `atf_comments/dataset.py` | What the models read: each sampled text's frozen text, and the primary reads for the train and dev texts labeled so far. Test labels are never read here. |
@@ -54,7 +54,7 @@ From each template family that has non-identical wordings, the sampler also draw
 
 ## Models
 
-Run these from the repo root once some train texts are labeled. They read the frozen text and the primary reads in `data/labeling_sheets`, and they write to `data/predictions`, never to the sheets folder.
+Run these from the repo root once some train texts are labeled. They read the frozen text and the primary reads in the finished sheets (`data/pilot_originals` and `data/main_labels`; `--sheets` names other folders), and they write to `data/predictions`, never to a sheets folder.
 
 ```bash
 python -m atf_comments.models majority
@@ -73,7 +73,7 @@ Each trained model writes `<model>_dev.csv` (from a model that saw train only), 
 
 ## Agreement and scoring
 
-Run these from the repo root. Both read `data/labeling_sheets` by default, and a row counts as rated once its stance is filled in.
+Run these from the repo root. Agreement reads the finished sheets (`data/pilot_originals` and `data/main_labels`) by default, both take `assignments.csv` from `data/labeling_sheets`, and a row counts as rated once its stance is filled in.
 
 ```bash
 python -m atf_comments.agreement --pilot                # alpha on the pilot overlap

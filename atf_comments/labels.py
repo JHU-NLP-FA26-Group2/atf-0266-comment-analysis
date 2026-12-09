@@ -36,6 +36,12 @@ MULTI = {"arguments": ARGUMENTS, **BUCKETS}  # every multi-select field, positiv
 FIELDS = ["stance", "arguments", "arguments_evidence", "professional_roles", "personal_roles", "demographics",
           "roles_evidence", "notes"]
 ROLE_GROUPS = ["dealer", "other role", "no role"]
+# Computed after coding from the 12 argument labels, with no labeling change (codebook 7.2): a text has the
+# rollup when it has any of the listed labels.
+ROLLUPS = {"SAFETY": ["safety", "screening", "background_checks", "identity_verification"],
+           "LEGAL": ["rights", "legal_authority_procedure"]}
+# Each person's finished sheets, tracked in git. The working sheets in data/labeling_sheets are not read.
+FINISHED_SHEETS = ["data/pilot_originals", "data/main_labels"]
 
 
 def _norm(value):
@@ -110,16 +116,22 @@ def load_labels(path):
     return df
 
 
-def load_sheets(folder):
-    """All labeler_<name>_<part>.csv sheets in a folder, with the name in an annotator column.
+def load_sheets(folders):
+    """All labeler_<name>_<part>.csv sheets in a folder, or in each of several folders, with the name in an annotator column.
 
-    A person's pilot and main sheets get the same annotator name.
+    A person's pilot and main sheets get the same annotator name. A sheet that sits in two of the folders
+    is refused, because its rows would count twice.
     """
     import pandas as pd
 
-    paths = sorted(Path(folder).glob("labeler_*.csv"))
+    folders = [folders] if isinstance(folders, (str, Path)) else list(folders)
+    paths = sorted(p for folder in folders for p in Path(folder).glob("labeler_*.csv"))
     if not paths:
-        raise FileNotFoundError(f"no labeler_*.csv sheets in {folder}")
+        raise FileNotFoundError(f"no labeler_*.csv sheets in {', '.join(str(f) for f in folders)}")
+    names = [p.name for p in paths]
+    twice = sorted({n for n in names if names.count(n) > 1})
+    if twice:
+        raise ValueError(f"the same sheet is in more than one folder: {twice}")
     frames = []
     for p in paths:
         df = load_labels(p)

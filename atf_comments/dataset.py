@@ -1,21 +1,22 @@
 """Texts and human labels for the models.
 
 Every model reads the frozen text (data/frozen_text.jsonl), the text the coders see, never the
-raw comment body. Training labels are the primary reads in the labeling sheets for train and
-dev texts whose stance is filled in. Test labels are never read here; the final test labels
-only go to scoring.py. Model outputs get their own folder, away from the labeling sheets.
+raw comment body. Training labels are the primary reads in the finished sheets (data/pilot_originals
+and data/main_labels) for train and dev texts whose stance is filled in. Test labels are never read
+here; the final test labels only go to scoring.py. Model outputs get their own folder, away from the
+labeling sheets.
 """
 import json
 import logging
 from pathlib import Path
 
-from .labels import MULTI, load_assignments, load_sheets
+from .labels import FINISHED_SHEETS, MULTI, load_assignments, load_sheets
 
 log = logging.getLogger(__name__)
 
 ASSIGNMENTS = "data/labeling_sheets/assignments.csv"
 FROZEN = "data/frozen_text.jsonl"
-SHEETS = "data/labeling_sheets"
+SHEETS = FINISHED_SHEETS
 PREDICTIONS = "data/predictions"
 FIT_SPLITS = ["train", "dev"]
 

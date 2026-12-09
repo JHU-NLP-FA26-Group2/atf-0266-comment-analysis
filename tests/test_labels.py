@@ -84,3 +84,19 @@ def test_sheets_get_the_annotator_from_the_file_name(tmp_path):
     assert df.loc[1, "stance"] == "oppose" and df.loc[2, "stance"] is None
     assert df.loc[1, "role_group"] == "no role"
     assert df.loc[1, "roles_evidence"] == "N/A"
+
+
+def test_sheets_are_read_from_several_folders_and_a_repeated_sheet_is_refused(tmp_path):
+    """Pilot and main sheets can sit in different folders, and the same sheet in two folders is an error."""
+    cols = ["comment_id", "batch", "role", "text"] + FIELDS
+    row = [["c1", "pilot", "primary", "text", "oppose", "safety", '[safety]: "x"', "none disclosed",
+            "none disclosed", "none disclosed", "N/A", ""]]
+    pilot, main = tmp_path / "pilot", tmp_path / "main"
+    for folder, name in [(pilot, "beks_pilot"), (main, "beks_main"), (main, "david_main")]:
+        folder.mkdir(exist_ok=True)
+        pd.DataFrame(row, columns=cols).to_csv(folder / f"labeler_{name}.csv", index=False)
+    assert sorted(load_sheets([pilot, main])["annotator"]) == ["beks", "beks", "david"]
+    assert list(load_sheets(str(main))["annotator"]) == ["beks", "david"]
+    pd.DataFrame(row, columns=cols).to_csv(pilot / "labeler_david_main.csv", index=False)
+    with pytest.raises(ValueError, match="more than one folder"):
+        load_sheets([pilot, main])

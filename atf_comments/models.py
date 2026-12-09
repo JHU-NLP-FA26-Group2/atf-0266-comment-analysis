@@ -186,7 +186,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("kind", choices=list(FEATURES))
     ap.add_argument("--out", default=dataset.PREDICTIONS, help=f"folder for the outputs (default {dataset.PREDICTIONS})")
-    ap.add_argument("--sheets", default=dataset.SHEETS)
+    ap.add_argument("--sheets", nargs="+", default=dataset.SHEETS,
+                    help=f"folders with the labeled sheets (default {' '.join(dataset.SHEETS)})")
     ap.add_argument("--assignments", default=dataset.ASSIGNMENTS)
     ap.add_argument("--frozen", default=dataset.FROZEN)
     ap.add_argument("--each-text", action="store_true", help="count every labeled text once instead of every family once")
