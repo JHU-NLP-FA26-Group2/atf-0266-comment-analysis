@@ -1,0 +1,358 @@
+{
+  "field": "professional_roles",
+  "covered_submissions": 3399,
+  "short_submissions_not_sampled": 183,
+  "categories": {
+    "dealer": {
+      "submissions": {
+        "estimate": 0.0596,
+        "ci95": [
+          0.0416,
+          0.0806
+        ]
+      },
+      "texts": {
+        "estimate": 0.0842,
+        "ci95": [
+          0.0586,
+          0.1138
+        ]
+      },
+      "families": {
+        "estimate": 0.1311,
+        "ci95": [
+          0.0935,
+          0.1795
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0566,
+        0.1077
+      ]
+    },
+    "firearm_industry": {
+      "submissions": {
+        "estimate": 0.009,
+        "ci95": [
+          0.0035,
+          0.0167
+        ]
+      },
+      "texts": {
+        "estimate": 0.0128,
+        "ci95": [
+          0.005,
+          0.0237
+        ]
+      },
+      "families": {
+        "estimate": 0.0212,
+        "ci95": [
+          0.0084,
+          0.0398
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0086,
+        0.0597
+      ]
+    },
+    "law_enforcement": {
+      "submissions": {
+        "estimate": 0.0016,
+        "ci95": [
+          0.0003,
+          0.0031
+        ]
+      },
+      "texts": {
+        "estimate": 0.0023,
+        "ci95": [
+          0.0004,
+          0.0045
+        ]
+      },
+      "families": {
+        "estimate": 0.0043,
+        "ci95": [
+          0.0008,
+          0.0082
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0016,
+        0.0526
+      ]
+    },
+    "military_veteran": {
+      "submissions": {
+        "estimate": 0.0009,
+        "ci95": [
+          0.0,
+          0.0021
+        ]
+      },
+      "texts": {
+        "estimate": 0.0013,
+        "ci95": [
+          0.0,
+          0.0029
+        ]
+      },
+      "families": {
+        "estimate": 0.0023,
+        "ci95": [
+          0.0,
+          0.0054
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0008,
+        0.0519
+      ]
+    },
+    "government_official": {
+      "submissions": {
+        "estimate": 0.0003,
+        "ci95": [
+          0.0,
+          0.0009
+        ]
+      },
+      "texts": {
+        "estimate": 0.0004,
+        "ci95": [
+          0.0,
+          0.0013
+        ]
+      },
+      "families": {
+        "estimate": 0.0008,
+        "ci95": [
+          0.0,
+          0.0023
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0003,
+        0.0514
+      ]
+    },
+    "health_crisis_professional": {
+      "submissions": {
+        "estimate": 0.0097,
+        "ci95": [
+          0.0003,
+          0.0268
+        ]
+      },
+      "texts": {
+        "estimate": 0.0145,
+        "ci95": [
+          0.0004,
+          0.036
+        ]
+      },
+      "families": {
+        "estimate": 0.0095,
+        "ci95": [
+          0.0,
+          0.0253
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0092,
+        0.0603
+      ]
+    },
+    "educator": {
+      "submissions": {
+        "estimate": 0.0063,
+        "ci95": [
+          0.0,
+          0.0154
+        ]
+      },
+      "texts": {
+        "estimate": 0.0089,
+        "ci95": [
+          0.0,
+          0.0217
+        ]
+      },
+      "families": {
+        "estimate": 0.0162,
+        "ci95": [
+          0.0,
+          0.0387
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.006,
+        0.0571
+      ]
+    },
+    "lawyer": {
+      "submissions": {
+        "estimate": 0.0026,
+        "ci95": [
+          0.0008,
+          0.0047
+        ]
+      },
+      "texts": {
+        "estimate": 0.0037,
+        "ci95": [
+          0.0011,
+          0.0067
+        ]
+      },
+      "families": {
+        "estimate": 0.0068,
+        "ci95": [
+          0.002,
+          0.0125
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0024,
+        0.0535
+      ]
+    },
+    "researcher_scholar": {
+      "submissions": {
+        "estimate": 0.0005,
+        "ci95": [
+          0.0,
+          0.0014
+        ]
+      },
+      "texts": {
+        "estimate": 0.0007,
+        "ci95": [
+          0.0,
+          0.0021
+        ]
+      },
+      "families": {
+        "estimate": 0.0012,
+        "ci95": [
+          0.0,
+          0.0037
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0004,
+        0.0515
+      ]
+    },
+    "advocate": {
+      "submissions": {
+        "estimate": 0.0134,
+        "ci95": [
+          0.003,
+          0.0307
+        ]
+      },
+      "texts": {
+        "estimate": 0.0197,
+        "ci95": [
+          0.0043,
+          0.0431
+        ]
+      },
+      "families": {
+        "estimate": 0.016,
+        "ci95": [
+          0.0045,
+          0.0343
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0127,
+        0.0638
+      ]
+    },
+    "cyber_identity_tech": {
+      "submissions": {
+        "estimate": 0.0029,
+        "ci95": [
+          0.0,
+          0.009
+        ]
+      },
+      "texts": {
+        "estimate": 0.0041,
+        "ci95": [
+          0.0,
+          0.0126
+        ]
+      },
+      "families": {
+        "estimate": 0.0075,
+        "ci95": [
+          0.0,
+          0.0225
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0028,
+        0.0539
+      ]
+    },
+    "delivery_logistics": {
+      "submissions": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "texts": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "families": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0,
+        0.0511
+      ]
+    },
+    "other_professional": {
+      "submissions": {
+        "estimate": 0.0137,
+        "ci95": [
+          0.0049,
+          0.0248
+        ]
+      },
+      "texts": {
+        "estimate": 0.0194,
+        "ci95": [
+          0.007,
+          0.035
+        ]
+      },
+      "families": {
+        "estimate": 0.0324,
+        "ci95": [
+          0.0099,
+          0.0604
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.013,
+        0.0641
+      ]
+    }
+  }
+}

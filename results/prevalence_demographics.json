@@ -1,0 +1,277 @@
+{
+  "field": "demographics",
+  "covered_submissions": 3399,
+  "short_submissions_not_sampled": 183,
+  "categories": {
+    "woman": {
+      "submissions": {
+        "estimate": 0.0005,
+        "ci95": [
+          0.0,
+          0.0014
+        ]
+      },
+      "texts": {
+        "estimate": 0.0007,
+        "ci95": [
+          0.0,
+          0.002
+        ]
+      },
+      "families": {
+        "estimate": 0.0012,
+        "ci95": [
+          0.0,
+          0.0037
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0004,
+        0.0515
+      ]
+    },
+    "man": {
+      "submissions": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "texts": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "families": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0,
+        0.0511
+      ]
+    },
+    "lgbtqia2s_plus": {
+      "submissions": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "texts": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "families": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0,
+        0.0511
+      ]
+    },
+    "race_ethnicity_indigenous": {
+      "submissions": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "texts": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "families": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0,
+        0.0511
+      ]
+    },
+    "religion_cultural_identity": {
+      "submissions": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "texts": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "families": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0,
+        0.0511
+      ]
+    },
+    "rural_resident": {
+      "submissions": {
+        "estimate": 0.0024,
+        "ci95": [
+          0.0,
+          0.0048
+        ]
+      },
+      "texts": {
+        "estimate": 0.003,
+        "ci95": [
+          0.0,
+          0.006
+        ]
+      },
+      "families": {
+        "estimate": 0.0023,
+        "ci95": [
+          0.0,
+          0.0055
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0023,
+        0.0533
+      ]
+    },
+    "disability_chronic_illness": {
+      "submissions": {
+        "estimate": 0.0003,
+        "ci95": [
+          0.0,
+          0.0009
+        ]
+      },
+      "texts": {
+        "estimate": 0.0004,
+        "ci95": [
+          0.0,
+          0.0013
+        ]
+      },
+      "families": {
+        "estimate": 0.0008,
+        "ci95": [
+          0.0,
+          0.0023
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0003,
+        0.0514
+      ]
+    },
+    "immigrant_refugee": {
+      "submissions": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "texts": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "families": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0,
+        0.0511
+      ]
+    },
+    "low_income_working_class": {
+      "submissions": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "texts": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "families": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0,
+        0.0511
+      ]
+    },
+    "other_demographic": {
+      "submissions": {
+        "estimate": 0.0006,
+        "ci95": [
+          0.0,
+          0.0017
+        ]
+      },
+      "texts": {
+        "estimate": 0.0008,
+        "ci95": [
+          0.0,
+          0.0025
+        ]
+      },
+      "families": {
+        "estimate": 0.0008,
+        "ci95": [
+          0.0,
+          0.0023
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0006,
+        0.0516
+      ]
+    }
+  }
+}

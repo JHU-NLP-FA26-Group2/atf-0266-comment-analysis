@@ -1,0 +1,331 @@
+{
+  "field": "arguments",
+  "covered_submissions": 3399,
+  "short_submissions_not_sampled": 183,
+  "categories": {
+    "screening": {
+      "submissions": {
+        "estimate": 0.4633,
+        "ci95": [
+          0.4376,
+          0.4888
+        ]
+      },
+      "texts": {
+        "estimate": 0.2676,
+        "ci95": [
+          0.2315,
+          0.3035
+        ]
+      },
+      "families": {
+        "estimate": 0.2243,
+        "ci95": [
+          0.16,
+          0.2863
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.4396,
+        0.4907
+      ]
+    },
+    "background_checks": {
+      "submissions": {
+        "estimate": 0.1425,
+        "ci95": [
+          0.1148,
+          0.1729
+        ]
+      },
+      "texts": {
+        "estimate": 0.1929,
+        "ci95": [
+          0.1539,
+          0.2359
+        ]
+      },
+      "families": {
+        "estimate": 0.1822,
+        "ci95": [
+          0.1231,
+          0.2439
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.1352,
+        0.1863
+      ]
+    },
+    "identity_verification": {
+      "submissions": {
+        "estimate": 0.147,
+        "ci95": [
+          0.1003,
+          0.1961
+        ]
+      },
+      "texts": {
+        "estimate": 0.2062,
+        "ci95": [
+          0.14,
+          0.2761
+        ]
+      },
+      "families": {
+        "estimate": 0.1686,
+        "ci95": [
+          0.1128,
+          0.2247
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.1395,
+        0.1905
+      ]
+    },
+    "privacy_data": {
+      "submissions": {
+        "estimate": 0.1404,
+        "ci95": [
+          0.1356,
+          0.1475
+        ]
+      },
+      "texts": {
+        "estimate": 0.2006,
+        "ci95": [
+          0.1938,
+          0.2105
+        ]
+      },
+      "families": {
+        "estimate": 0.0123,
+        "ci95": [
+          0.002,
+          0.0293
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.1332,
+        0.1843
+      ]
+    },
+    "safety": {
+      "submissions": {
+        "estimate": 0.7265,
+        "ci95": [
+          0.689,
+          0.7703
+        ]
+      },
+      "texts": {
+        "estimate": 0.6316,
+        "ci95": [
+          0.5785,
+          0.6937
+        ]
+      },
+      "families": {
+        "estimate": 0.7269,
+        "ci95": [
+          0.6535,
+          0.7999
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.6894,
+        0.7404
+      ]
+    },
+    "access": {
+      "submissions": {
+        "estimate": 0.1241,
+        "ci95": [
+          0.0911,
+          0.1628
+        ]
+      },
+      "texts": {
+        "estimate": 0.1586,
+        "ci95": [
+          0.1118,
+          0.2135
+        ]
+      },
+      "families": {
+        "estimate": 0.149,
+        "ci95": [
+          0.0969,
+          0.2009
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.1178,
+        0.1689
+      ]
+    },
+    "dealer_economics": {
+      "submissions": {
+        "estimate": 0.1343,
+        "ci95": [
+          0.1111,
+          0.1585
+        ]
+      },
+      "texts": {
+        "estimate": 0.1888,
+        "ci95": [
+          0.1562,
+          0.2231
+        ]
+      },
+      "families": {
+        "estimate": 0.236,
+        "ci95": [
+          0.1766,
+          0.2973
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.1274,
+        0.1785
+      ]
+    },
+    "rights": {
+      "submissions": {
+        "estimate": 0.0431,
+        "ci95": [
+          0.0164,
+          0.0758
+        ]
+      },
+      "texts": {
+        "estimate": 0.0573,
+        "ci95": [
+          0.0194,
+          0.1039
+        ]
+      },
+      "families": {
+        "estimate": 0.0601,
+        "ci95": [
+          0.0243,
+          0.0995
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0409,
+        0.092
+      ]
+    },
+    "legal_authority_procedure": {
+      "submissions": {
+        "estimate": 0.019,
+        "ci95": [
+          0.0093,
+          0.0308
+        ]
+      },
+      "texts": {
+        "estimate": 0.0269,
+        "ci95": [
+          0.0132,
+          0.0436
+        ]
+      },
+      "families": {
+        "estimate": 0.0433,
+        "ci95": [
+          0.0193,
+          0.0728
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.018,
+        0.0691
+      ]
+    },
+    "implementation_feasibility": {
+      "submissions": {
+        "estimate": 0.0849,
+        "ci95": [
+          0.0626,
+          0.1108
+        ]
+      },
+      "texts": {
+        "estimate": 0.1187,
+        "ci95": [
+          0.087,
+          0.1552
+        ]
+      },
+      "families": {
+        "estimate": 0.165,
+        "ci95": [
+          0.1144,
+          0.226
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0806,
+        0.1317
+      ]
+    },
+    "policy_need_effectiveness": {
+      "submissions": {
+        "estimate": 0.1964,
+        "ci95": [
+          0.1606,
+          0.228
+        ]
+      },
+      "texts": {
+        "estimate": 0.2563,
+        "ci95": [
+          0.206,
+          0.3002
+        ]
+      },
+      "families": {
+        "estimate": 0.2728,
+        "ci95": [
+          0.2033,
+          0.34
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.1864,
+        0.2375
+      ]
+    },
+    "other": {
+      "submissions": {
+        "estimate": 0.0731,
+        "ci95": [
+          0.0499,
+          0.0988
+        ]
+      },
+      "texts": {
+        "estimate": 0.1016,
+        "ci95": [
+          0.0692,
+          0.1378
+        ]
+      },
+      "families": {
+        "estimate": 0.1603,
+        "ci95": [
+          0.1063,
+          0.2189
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0694,
+        0.1205
+      ]
+    }
+  }
+}

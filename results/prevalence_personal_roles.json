@@ -1,0 +1,331 @@
+{
+  "field": "personal_roles",
+  "covered_submissions": 3399,
+  "short_submissions_not_sampled": 183,
+  "categories": {
+    "firearm_owner": {
+      "submissions": {
+        "estimate": 0.0185,
+        "ci95": [
+          0.0094,
+          0.0304
+        ]
+      },
+      "texts": {
+        "estimate": 0.0262,
+        "ci95": [
+          0.0133,
+          0.0429
+        ]
+      },
+      "families": {
+        "estimate": 0.0314,
+        "ci95": [
+          0.0082,
+          0.0622
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0176,
+        0.0687
+      ]
+    },
+    "prospective_buyer": {
+      "submissions": {
+        "estimate": 0.0005,
+        "ci95": [
+          0.0,
+          0.0014
+        ]
+      },
+      "texts": {
+        "estimate": 0.0007,
+        "ci95": [
+          0.0,
+          0.002
+        ]
+      },
+      "families": {
+        "estimate": 0.0012,
+        "ci95": [
+          0.0,
+          0.0037
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0004,
+        0.0515
+      ]
+    },
+    "firearm_participant": {
+      "submissions": {
+        "estimate": 0.0003,
+        "ci95": [
+          0.0,
+          0.0009
+        ]
+      },
+      "texts": {
+        "estimate": 0.0004,
+        "ci95": [
+          0.0,
+          0.0013
+        ]
+      },
+      "families": {
+        "estimate": 0.0008,
+        "ci95": [
+          0.0,
+          0.0023
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0003,
+        0.0514
+      ]
+    },
+    "firearm_survivor": {
+      "submissions": {
+        "estimate": 0.0009,
+        "ci95": [
+          0.0,
+          0.0022
+        ]
+      },
+      "texts": {
+        "estimate": 0.0013,
+        "ci95": [
+          0.0,
+          0.0031
+        ]
+      },
+      "families": {
+        "estimate": 0.0016,
+        "ci95": [
+          0.0,
+          0.0039
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0008,
+        0.0519
+      ]
+    },
+    "interpersonal_violence_survivor": {
+      "submissions": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "texts": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "families": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0,
+        0.0511
+      ]
+    },
+    "suicidal_crisis_experience": {
+      "submissions": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "texts": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "families": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0,
+        0.0511
+      ]
+    },
+    "witnessed_violence": {
+      "submissions": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "texts": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "families": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0,
+        0.0511
+      ]
+    },
+    "bereaved": {
+      "submissions": {
+        "estimate": 0.0062,
+        "ci95": [
+          0.0,
+          0.0181
+        ]
+      },
+      "texts": {
+        "estimate": 0.0087,
+        "ci95": [
+          0.0,
+          0.0254
+        ]
+      },
+      "families": {
+        "estimate": 0.0083,
+        "ci95": [
+          0.0,
+          0.0241
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0059,
+        0.0569
+      ]
+    },
+    "personally_at_risk": {
+      "submissions": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "texts": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "families": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0,
+        0.0511
+      ]
+    },
+    "concerned_family_at_risk": {
+      "submissions": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "texts": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "families": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0,
+        0.0511
+      ]
+    },
+    "parent_caregiver": {
+      "submissions": {
+        "estimate": 0.0044,
+        "ci95": [
+          0.0003,
+          0.0109
+        ]
+      },
+      "texts": {
+        "estimate": 0.0062,
+        "ci95": [
+          0.0004,
+          0.0154
+        ]
+      },
+      "families": {
+        "estimate": 0.0094,
+        "ci95": [
+          0.0004,
+          0.0252
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0042,
+        0.0553
+      ]
+    },
+    "other_personal": {
+      "submissions": {
+        "estimate": 0.0015,
+        "ci95": [
+          0.0,
+          0.003
+        ]
+      },
+      "texts": {
+        "estimate": 0.0021,
+        "ci95": [
+          0.0,
+          0.0042
+        ]
+      },
+      "families": {
+        "estimate": 0.0019,
+        "ci95": [
+          0.0,
+          0.0047
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0014,
+        0.0525
+      ]
+    }
+  }
+}

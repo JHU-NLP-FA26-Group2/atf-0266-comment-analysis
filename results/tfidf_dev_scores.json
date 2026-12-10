@@ -1,0 +1,611 @@
+{
+  "n_texts": 60,
+  "stance": {
+    "macro_f1": 0.4483,
+    "accuracy": 0.8167,
+    "per_label": {
+      "support": {
+        "precision": 1.0,
+        "recall": 0.3333,
+        "f1": 0.5,
+        "support": 6
+      },
+      "oppose": {
+        "precision": 0.807,
+        "recall": 1.0,
+        "f1": 0.8932,
+        "support": 46
+      },
+      "revisions needed": {
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4,
+        "support": 4
+      },
+      "no discernible stance": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 4
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "support",
+        "oppose",
+        "revisions needed",
+        "no discernible stance"
+      ],
+      "rows_gold_cols_pred": [
+        [
+          2,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          46,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          1,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "arguments": {
+    "micro_f1": 0.6444,
+    "macro_f1": 0.4391,
+    "per_label": {
+      "screening": {
+        "precision": 0.7273,
+        "recall": 0.4,
+        "f1": 0.5161,
+        "support": 20
+      },
+      "background_checks": {
+        "precision": 0.75,
+        "recall": 0.25,
+        "f1": 0.375,
+        "support": 12
+      },
+      "identity_verification": {
+        "precision": 0.8333,
+        "recall": 0.5556,
+        "f1": 0.6667,
+        "support": 9
+      },
+      "privacy_data": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1
+      },
+      "safety": {
+        "precision": 0.7857,
+        "recall": 1.0,
+        "f1": 0.88,
+        "support": 44
+      },
+      "access": {
+        "precision": 1.0,
+        "recall": 0.3333,
+        "f1": 0.5,
+        "support": 9
+      },
+      "dealer_economics": {
+        "precision": 0.6875,
+        "recall": 0.5789,
+        "f1": 0.6286,
+        "support": 19
+      },
+      "rights": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3
+      },
+      "legal_authority_procedure": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6667,
+        "support": 1
+      },
+      "implementation_feasibility": {
+        "precision": 1.0,
+        "recall": 0.3125,
+        "f1": 0.4762,
+        "support": 16
+      },
+      "policy_need_effectiveness": {
+        "precision": 0.5385,
+        "recall": 0.5833,
+        "f1": 0.56,
+        "support": 12
+      },
+      "other": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 8
+      }
+    }
+  },
+  "rollups": {
+    "micro_f1": 0.8727,
+    "macro_f1": 0.6186,
+    "per_label": {
+      "SAFETY": {
+        "precision": 0.8393,
+        "recall": 0.9792,
+        "f1": 0.9038,
+        "support": 48
+      },
+      "LEGAL": {
+        "precision": 0.5,
+        "recall": 0.25,
+        "f1": 0.3333,
+        "support": 4
+      }
+    }
+  },
+  "role_group": {
+    "macro_f1": 0.7282,
+    "accuracy": 0.8167,
+    "per_label": {
+      "dealer": {
+        "precision": 0.9286,
+        "recall": 0.7222,
+        "f1": 0.8125,
+        "support": 18
+      },
+      "other role": {
+        "precision": 0.4,
+        "recall": 0.5714,
+        "f1": 0.4706,
+        "support": 7
+      },
+      "no role": {
+        "precision": 0.8889,
+        "recall": 0.9143,
+        "f1": 0.9014,
+        "support": 35
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "dealer",
+        "other role",
+        "no role"
+      ],
+      "rows_gold_cols_pred": [
+        [
+          13,
+          4,
+          1
+        ],
+        [
+          0,
+          4,
+          3
+        ],
+        [
+          1,
+          2,
+          32
+        ]
+      ]
+    }
+  },
+  "professional_roles": {
+    "micro_f1": 0.5417,
+    "macro_f1": 0.1016,
+    "per_label": {
+      "dealer": {
+        "precision": 0.9286,
+        "recall": 0.7222,
+        "f1": 0.8125,
+        "support": 18
+      },
+      "firearm_industry": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2
+      },
+      "law_enforcement": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1
+      },
+      "military_veteran": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1
+      },
+      "government_official": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "health_crisis_professional": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1
+      },
+      "educator": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "lawyer": {
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "support": 0
+      },
+      "researcher_scholar": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "advocate": {
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "support": 0
+      },
+      "cyber_identity_tech": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "delivery_logistics": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "other_professional": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3
+      }
+    }
+  },
+  "personal_roles": {
+    "micro_f1": 0.0,
+    "macro_f1": 0.0,
+    "per_label": {
+      "firearm_owner": {
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "support": 0
+      },
+      "prospective_buyer": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "firearm_participant": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "firearm_survivor": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1
+      },
+      "interpersonal_violence_survivor": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "suicidal_crisis_experience": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "witnessed_violence": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "bereaved": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "personally_at_risk": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "concerned_family_at_risk": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "parent_caregiver": {
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "support": 0
+      },
+      "other_personal": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      }
+    }
+  },
+  "demographics": {
+    "micro_f1": 0.0,
+    "macro_f1": 0.0,
+    "per_label": {
+      "woman": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "man": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "lgbtqia2s_plus": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "race_ethnicity_indigenous": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "religion_cultural_identity": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "rural_resident": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2
+      },
+      "disability_chronic_illness": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "immigrant_refugee": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "low_income_working_class": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "other_demographic": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1
+      }
+    }
+  },
+  "label_counts": {
+    "gold": {
+      "stance": {
+        "support": 6,
+        "oppose": 46,
+        "revisions needed": 4,
+        "no discernible stance": 4
+      },
+      "role_group": {
+        "no role": 35,
+        "dealer": 18,
+        "other role": 7
+      },
+      "arguments": {
+        "screening": 20,
+        "background_checks": 12,
+        "identity_verification": 9,
+        "privacy_data": 1,
+        "safety": 44,
+        "access": 9,
+        "dealer_economics": 19,
+        "rights": 3,
+        "legal_authority_procedure": 1,
+        "implementation_feasibility": 16,
+        "policy_need_effectiveness": 12,
+        "other": 8
+      },
+      "professional_roles": {
+        "dealer": 18,
+        "firearm_industry": 2,
+        "law_enforcement": 1,
+        "military_veteran": 1,
+        "government_official": 0,
+        "health_crisis_professional": 1,
+        "educator": 0,
+        "lawyer": 0,
+        "researcher_scholar": 0,
+        "advocate": 0,
+        "cyber_identity_tech": 0,
+        "delivery_logistics": 0,
+        "other_professional": 3
+      },
+      "personal_roles": {
+        "firearm_owner": 0,
+        "prospective_buyer": 0,
+        "firearm_participant": 0,
+        "firearm_survivor": 1,
+        "interpersonal_violence_survivor": 0,
+        "suicidal_crisis_experience": 0,
+        "witnessed_violence": 0,
+        "bereaved": 0,
+        "personally_at_risk": 0,
+        "concerned_family_at_risk": 0,
+        "parent_caregiver": 0,
+        "other_personal": 0
+      },
+      "demographics": {
+        "woman": 0,
+        "man": 0,
+        "lgbtqia2s_plus": 0,
+        "race_ethnicity_indigenous": 0,
+        "religion_cultural_identity": 0,
+        "rural_resident": 2,
+        "disability_chronic_illness": 0,
+        "immigrant_refugee": 0,
+        "low_income_working_class": 0,
+        "other_demographic": 1
+      }
+    },
+    "pred": {
+      "stance": {
+        "support": 2,
+        "oppose": 57,
+        "revisions needed": 1
+      },
+      "role_group": {
+        "no role": 36,
+        "dealer": 14,
+        "other role": 10
+      },
+      "arguments": {
+        "screening": 11,
+        "background_checks": 4,
+        "identity_verification": 6,
+        "privacy_data": 0,
+        "safety": 56,
+        "access": 3,
+        "dealer_economics": 16,
+        "rights": 0,
+        "legal_authority_procedure": 2,
+        "implementation_feasibility": 5,
+        "policy_need_effectiveness": 13,
+        "other": 0
+      },
+      "professional_roles": {
+        "dealer": 14,
+        "firearm_industry": 0,
+        "law_enforcement": 0,
+        "military_veteran": 0,
+        "government_official": 0,
+        "health_crisis_professional": 1,
+        "educator": 0,
+        "lawyer": 1,
+        "researcher_scholar": 0,
+        "advocate": 2,
+        "cyber_identity_tech": 0,
+        "delivery_logistics": 0,
+        "other_professional": 4
+      },
+      "personal_roles": {
+        "firearm_owner": 1,
+        "prospective_buyer": 0,
+        "firearm_participant": 0,
+        "firearm_survivor": 0,
+        "interpersonal_violence_survivor": 0,
+        "suicidal_crisis_experience": 0,
+        "witnessed_violence": 0,
+        "bereaved": 0,
+        "personally_at_risk": 0,
+        "concerned_family_at_risk": 0,
+        "parent_caregiver": 1,
+        "other_personal": 0
+      },
+      "demographics": {
+        "woman": 0,
+        "man": 0,
+        "lgbtqia2s_plus": 0,
+        "race_ethnicity_indigenous": 0,
+        "religion_cultural_identity": 0,
+        "rural_resident": 0,
+        "disability_chronic_illness": 0,
+        "immigrant_refugee": 0,
+        "low_income_working_class": 0,
+        "other_demographic": 0
+      }
+    }
+  },
+  "bootstrap": {
+    "n_boot": 2000,
+    "seed": 0,
+    "n_families": 56,
+    "metrics": {
+      "stance_macro_f1": {
+        "estimate": 0.4483,
+        "ci95": [
+          0.2163,
+          0.6475
+        ]
+      },
+      "arguments_macro_f1": {
+        "estimate": 0.4391,
+        "ci95": [
+          0.3359,
+          0.5293
+        ]
+      },
+      "arguments_micro_f1": {
+        "estimate": 0.6444,
+        "ci95": [
+          0.5812,
+          0.7063
+        ]
+      },
+      "role_group_macro_f1": {
+        "estimate": 0.7282,
+        "ci95": [
+          0.5725,
+          0.8506
+        ]
+      }
+    }
+  }
+}

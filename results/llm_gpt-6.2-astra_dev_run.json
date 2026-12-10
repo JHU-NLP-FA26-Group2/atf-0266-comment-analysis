@@ -1,0 +1,29 @@
+{
+  "model": "gpt-6.2-astra",
+  "part": "dev",
+  "dates": [
+    "2026-12-10"
+  ],
+  "prompt_id": "45eb0f2995",
+  "prompt_version": "1.0-flat-2026-11-21",
+  "few_shot_examples": 0,
+  "temperature": null,
+  "texts": 60,
+  "unreadable": 0,
+  "with_quote_or_note_problems": 1,
+  "answered_by": {
+    "gpt-6.2-astra": 58
+  },
+  "tokens": {
+    "prompt_tokens": 331987,
+    "completion_tokens": 15643,
+    "total_tokens": 347630,
+    "prompt_tokens_details.cached_tokens": 319580,
+    "prompt_tokens_details.cache_write_tokens": 12233,
+    "prompt_tokens_details.audio_tokens": 0,
+    "completion_tokens_details.reasoning_tokens": 1884,
+    "completion_tokens_details.audio_tokens": 0,
+    "completion_tokens_details.accepted_prediction_tokens": 0,
+    "completion_tokens_details.rejected_prediction_tokens": 0
+  }
+}

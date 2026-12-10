@@ -1,0 +1,115 @@
+{
+  "field": "stance",
+  "covered_submissions": 3399,
+  "short_submissions_not_sampled": 183,
+  "categories": {
+    "support": {
+      "submissions": {
+        "estimate": 0.0625,
+        "ci95": [
+          0.0419,
+          0.0847
+        ]
+      },
+      "texts": {
+        "estimate": 0.072,
+        "ci95": [
+          0.0429,
+          0.1032
+        ]
+      },
+      "families": {
+        "estimate": 0.1125,
+        "ci95": [
+          0.0631,
+          0.1642
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.0593,
+        0.1104
+      ]
+    },
+    "oppose": {
+      "submissions": {
+        "estimate": 0.7563,
+        "ci95": [
+          0.7309,
+          0.7831
+        ]
+      },
+      "texts": {
+        "estimate": 0.6726,
+        "ci95": [
+          0.6369,
+          0.7104
+        ]
+      },
+      "families": {
+        "estimate": 0.8044,
+        "ci95": [
+          0.7355,
+          0.8676
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.7177,
+        0.7688
+      ]
+    },
+    "revisions needed": {
+      "submissions": {
+        "estimate": 0.1579,
+        "ci95": [
+          0.1503,
+          0.1676
+        ]
+      },
+      "texts": {
+        "estimate": 0.2243,
+        "ci95": [
+          0.2136,
+          0.238
+        ]
+      },
+      "families": {
+        "estimate": 0.0358,
+        "ci95": [
+          0.0175,
+          0.0608
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.1499,
+        0.2009
+      ]
+    },
+    "no discernible stance": {
+      "submissions": {
+        "estimate": 0.0232,
+        "ci95": [
+          0.011,
+          0.0379
+        ]
+      },
+      "texts": {
+        "estimate": 0.0311,
+        "ci95": [
+          0.014,
+          0.0517
+        ]
+      },
+      "families": {
+        "estimate": 0.0473,
+        "ci95": [
+          0.0165,
+          0.0848
+        ]
+      },
+      "submissions_with_short_bounds": [
+        0.022,
+        0.0731
+      ]
+    }
+  }
+}

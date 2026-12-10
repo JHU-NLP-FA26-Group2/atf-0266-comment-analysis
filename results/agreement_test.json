@@ -1,0 +1,788 @@
+{
+  "texts_with_2plus_ratings": 60,
+  "ratings_by_annotator": {
+    "beks": 40,
+    "david": 40,
+    "dontavious": 40
+  },
+  "texts_by_reader_pair": {
+    "beks + david": 20,
+    "beks + dontavious": 20,
+    "david + dontavious": 20
+  },
+  "stance": 0.9578,
+  "role_group": 1.0,
+  "arguments": {
+    "screening": 0.96,
+    "background_checks": 0.932,
+    "identity_verification": 0.9613,
+    "privacy_data": 0.8496,
+    "safety": 0.8838,
+    "access": 0.8647,
+    "dealer_economics": 1.0,
+    "rights": 0.7836,
+    "legal_authority_procedure": 0.7733,
+    "implementation_feasibility": 0.8513,
+    "policy_need_effectiveness": 0.6314,
+    "other": 0.932
+  },
+  "professional_roles": {
+    "dealer": 1.0,
+    "firearm_industry": 1.0,
+    "law_enforcement": 1.0,
+    "military_veteran": null,
+    "government_official": 1.0,
+    "health_crisis_professional": null,
+    "educator": 1.0,
+    "lawyer": 1.0,
+    "researcher_scholar": null,
+    "advocate": 1.0,
+    "cyber_identity_tech": 1.0,
+    "delivery_logistics": null,
+    "other_professional": 1.0
+  },
+  "personal_roles": {
+    "firearm_owner": 1.0,
+    "prospective_buyer": null,
+    "firearm_participant": 1.0,
+    "firearm_survivor": null,
+    "interpersonal_violence_survivor": null,
+    "suicidal_crisis_experience": null,
+    "witnessed_violence": null,
+    "bereaved": null,
+    "personally_at_risk": null,
+    "concerned_family_at_risk": null,
+    "parent_caregiver": null,
+    "other_personal": null
+  },
+  "demographics": {
+    "woman": null,
+    "man": null,
+    "lgbtqia2s_plus": null,
+    "race_ethnicity_indigenous": null,
+    "religion_cultural_identity": null,
+    "rural_resident": null,
+    "disability_chronic_illness": null,
+    "immigrant_refugee": null,
+    "low_income_working_class": null,
+    "other_demographic": null
+  },
+  "details": {
+    "stance": {
+      "raw_agreement": 0.9833,
+      "alpha": 0.9578,
+      "by_label": {
+        "support": {
+          "positive_ratings": 9,
+          "a": 4,
+          "b": 1,
+          "c": 0,
+          "d": 55,
+          "raw_agreement": 0.9833,
+          "positive_agreement": 0.8889,
+          "negative_agreement": 0.991,
+          "alpha": 0.8809
+        },
+        "oppose": {
+          "positive_ratings": 92,
+          "a": 46,
+          "b": 0,
+          "c": 0,
+          "d": 14,
+          "raw_agreement": 1.0,
+          "positive_agreement": 1.0,
+          "negative_agreement": 1.0,
+          "alpha": 1.0
+        },
+        "revisions needed": {
+          "positive_ratings": 14,
+          "a": 7,
+          "b": 0,
+          "c": 0,
+          "d": 53,
+          "raw_agreement": 1.0,
+          "positive_agreement": 1.0,
+          "negative_agreement": 1.0,
+          "alpha": 1.0
+        },
+        "no discernible stance": {
+          "positive_ratings": 5,
+          "a": 2,
+          "b": 0,
+          "c": 1,
+          "d": 57,
+          "raw_agreement": 0.9833,
+          "positive_agreement": 0.8,
+          "negative_agreement": 0.9913,
+          "alpha": 0.793
+        }
+      },
+      "cross_table": {
+        "labels": [
+          "support",
+          "oppose",
+          "revisions needed",
+          "no discernible stance"
+        ],
+        "rows_first_cols_second": [
+          [
+            4,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            46,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2
+          ]
+        ]
+      }
+    },
+    "role_group": {
+      "raw_agreement": 1.0,
+      "alpha": 1.0,
+      "by_label": {
+        "dealer": {
+          "positive_ratings": 26,
+          "a": 13,
+          "b": 0,
+          "c": 0,
+          "d": 47,
+          "raw_agreement": 1.0,
+          "positive_agreement": 1.0,
+          "negative_agreement": 1.0,
+          "alpha": 1.0
+        },
+        "other role": {
+          "positive_ratings": 30,
+          "a": 15,
+          "b": 0,
+          "c": 0,
+          "d": 45,
+          "raw_agreement": 1.0,
+          "positive_agreement": 1.0,
+          "negative_agreement": 1.0,
+          "alpha": 1.0
+        },
+        "no role": {
+          "positive_ratings": 64,
+          "a": 32,
+          "b": 0,
+          "c": 0,
+          "d": 28,
+          "raw_agreement": 1.0,
+          "positive_agreement": 1.0,
+          "negative_agreement": 1.0,
+          "alpha": 1.0
+        }
+      },
+      "cross_table": {
+        "labels": [
+          "dealer",
+          "other role",
+          "no role"
+        ],
+        "rows_first_cols_second": [
+          [
+            13,
+            0,
+            0
+          ],
+          [
+            0,
+            15,
+            0
+          ],
+          [
+            0,
+            0,
+            32
+          ]
+        ]
+      }
+    },
+    "arguments": {
+      "screening": {
+        "positive_ratings": 35,
+        "a": 17,
+        "b": 1,
+        "c": 0,
+        "d": 42,
+        "raw_agreement": 0.9833,
+        "positive_agreement": 0.9714,
+        "negative_agreement": 0.9882,
+        "alpha": 0.96
+      },
+      "background_checks": {
+        "positive_ratings": 17,
+        "a": 8,
+        "b": 1,
+        "c": 0,
+        "d": 51,
+        "raw_agreement": 0.9833,
+        "positive_agreement": 0.9412,
+        "negative_agreement": 0.9903,
+        "alpha": 0.932
+      },
+      "identity_verification": {
+        "positive_ratings": 37,
+        "a": 18,
+        "b": 0,
+        "c": 1,
+        "d": 41,
+        "raw_agreement": 0.9833,
+        "positive_agreement": 0.973,
+        "negative_agreement": 0.988,
+        "alpha": 0.9613
+      },
+      "privacy_data": {
+        "positive_ratings": 7,
+        "a": 3,
+        "b": 1,
+        "c": 0,
+        "d": 56,
+        "raw_agreement": 0.9833,
+        "positive_agreement": 0.8571,
+        "negative_agreement": 0.9912,
+        "alpha": 0.8496
+      },
+      "safety": {
+        "positive_ratings": 83,
+        "a": 40,
+        "b": 2,
+        "c": 1,
+        "d": 17,
+        "raw_agreement": 0.95,
+        "positive_agreement": 0.9639,
+        "negative_agreement": 0.9189,
+        "alpha": 0.8838
+      },
+      "access": {
+        "positive_ratings": 29,
+        "a": 13,
+        "b": 3,
+        "c": 0,
+        "d": 44,
+        "raw_agreement": 0.95,
+        "positive_agreement": 0.8966,
+        "negative_agreement": 0.967,
+        "alpha": 0.8647
+      },
+      "dealer_economics": {
+        "positive_ratings": 40,
+        "a": 20,
+        "b": 0,
+        "c": 0,
+        "d": 40,
+        "raw_agreement": 1.0,
+        "positive_agreement": 1.0,
+        "negative_agreement": 1.0,
+        "alpha": 1.0
+      },
+      "rights": {
+        "positive_ratings": 10,
+        "a": 4,
+        "b": 1,
+        "c": 1,
+        "d": 54,
+        "raw_agreement": 0.9667,
+        "positive_agreement": 0.8,
+        "negative_agreement": 0.9818,
+        "alpha": 0.7836
+      },
+      "legal_authority_procedure": {
+        "positive_ratings": 15,
+        "a": 6,
+        "b": 2,
+        "c": 1,
+        "d": 51,
+        "raw_agreement": 0.95,
+        "positive_agreement": 0.8,
+        "negative_agreement": 0.9714,
+        "alpha": 0.7733
+      },
+      "implementation_feasibility": {
+        "positive_ratings": 40,
+        "a": 18,
+        "b": 1,
+        "c": 3,
+        "d": 38,
+        "raw_agreement": 0.9333,
+        "positive_agreement": 0.9,
+        "negative_agreement": 0.95,
+        "alpha": 0.8513
+      },
+      "policy_need_effectiveness": {
+        "positive_ratings": 53,
+        "a": 21,
+        "b": 9,
+        "c": 2,
+        "d": 28,
+        "raw_agreement": 0.8167,
+        "positive_agreement": 0.7925,
+        "negative_agreement": 0.8358,
+        "alpha": 0.6314
+      },
+      "other": {
+        "positive_ratings": 17,
+        "a": 8,
+        "b": 1,
+        "c": 0,
+        "d": 51,
+        "raw_agreement": 0.9833,
+        "positive_agreement": 0.9412,
+        "negative_agreement": 0.9903,
+        "alpha": 0.932
+      }
+    },
+    "professional_roles": {
+      "dealer": {
+        "positive_ratings": 26,
+        "a": 13,
+        "b": 0,
+        "c": 0,
+        "d": 47,
+        "raw_agreement": 1.0,
+        "positive_agreement": 1.0,
+        "negative_agreement": 1.0,
+        "alpha": 1.0
+      },
+      "firearm_industry": {
+        "positive_ratings": 14,
+        "a": 7,
+        "b": 0,
+        "c": 0,
+        "d": 53,
+        "raw_agreement": 1.0,
+        "positive_agreement": 1.0,
+        "negative_agreement": 1.0,
+        "alpha": 1.0
+      },
+      "law_enforcement": {
+        "positive_ratings": 2,
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 59,
+        "raw_agreement": 1.0,
+        "positive_agreement": 1.0,
+        "negative_agreement": 1.0,
+        "alpha": 1.0
+      },
+      "military_veteran": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "government_official": {
+        "positive_ratings": 2,
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 59,
+        "raw_agreement": 1.0,
+        "positive_agreement": 1.0,
+        "negative_agreement": 1.0,
+        "alpha": 1.0
+      },
+      "health_crisis_professional": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "educator": {
+        "positive_ratings": 2,
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 59,
+        "raw_agreement": 1.0,
+        "positive_agreement": 1.0,
+        "negative_agreement": 1.0,
+        "alpha": 1.0
+      },
+      "lawyer": {
+        "positive_ratings": 8,
+        "a": 4,
+        "b": 0,
+        "c": 0,
+        "d": 56,
+        "raw_agreement": 1.0,
+        "positive_agreement": 1.0,
+        "negative_agreement": 1.0,
+        "alpha": 1.0
+      },
+      "researcher_scholar": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "advocate": {
+        "positive_ratings": 8,
+        "a": 4,
+        "b": 0,
+        "c": 0,
+        "d": 56,
+        "raw_agreement": 1.0,
+        "positive_agreement": 1.0,
+        "negative_agreement": 1.0,
+        "alpha": 1.0
+      },
+      "cyber_identity_tech": {
+        "positive_ratings": 2,
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 59,
+        "raw_agreement": 1.0,
+        "positive_agreement": 1.0,
+        "negative_agreement": 1.0,
+        "alpha": 1.0
+      },
+      "delivery_logistics": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "other_professional": {
+        "positive_ratings": 2,
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 59,
+        "raw_agreement": 1.0,
+        "positive_agreement": 1.0,
+        "negative_agreement": 1.0,
+        "alpha": 1.0
+      }
+    },
+    "personal_roles": {
+      "firearm_owner": {
+        "positive_ratings": 6,
+        "a": 3,
+        "b": 0,
+        "c": 0,
+        "d": 57,
+        "raw_agreement": 1.0,
+        "positive_agreement": 1.0,
+        "negative_agreement": 1.0,
+        "alpha": 1.0
+      },
+      "prospective_buyer": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "firearm_participant": {
+        "positive_ratings": 2,
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 59,
+        "raw_agreement": 1.0,
+        "positive_agreement": 1.0,
+        "negative_agreement": 1.0,
+        "alpha": 1.0
+      },
+      "firearm_survivor": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "interpersonal_violence_survivor": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "suicidal_crisis_experience": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "witnessed_violence": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "bereaved": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "personally_at_risk": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "concerned_family_at_risk": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "parent_caregiver": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "other_personal": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      }
+    },
+    "demographics": {
+      "woman": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "man": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "lgbtqia2s_plus": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "race_ethnicity_indigenous": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "religion_cultural_identity": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "rural_resident": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "disability_chronic_illness": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "immigrant_refugee": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "low_income_working_class": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      },
+      "other_demographic": {
+        "positive_ratings": 0,
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 60,
+        "raw_agreement": 1.0,
+        "positive_agreement": null,
+        "negative_agreement": 1.0,
+        "alpha": null
+      }
+    },
+    "rollups": {
+      "SAFETY": {
+        "positive_ratings": 94,
+        "a": 46,
+        "b": 1,
+        "c": 1,
+        "d": 12,
+        "raw_agreement": 0.9667,
+        "positive_agreement": 0.9787,
+        "negative_agreement": 0.9231,
+        "alpha": 0.9026
+      },
+      "LEGAL": {
+        "positive_ratings": 22,
+        "a": 9,
+        "b": 2,
+        "c": 2,
+        "d": 47,
+        "raw_agreement": 0.9333,
+        "positive_agreement": 0.8182,
+        "negative_agreement": 0.9592,
+        "alpha": 0.7792
+      }
+    },
+    "subtype_notes": {
+      "dealer": {
+        "texts_where_both_wrote_it": 13,
+        "same_value": 12,
+        "raw_agreement": 0.9231,
+        "alpha": 0.8588
+      },
+      "buyer": {
+        "texts_where_both_wrote_it": 0,
+        "same_value": 0,
+        "raw_agreement": null,
+        "alpha": null
+      },
+      "bereavement": {
+        "texts_where_both_wrote_it": 0,
+        "same_value": 0,
+        "raw_agreement": null,
+        "alpha": null
+      }
+    }
+  }
+}

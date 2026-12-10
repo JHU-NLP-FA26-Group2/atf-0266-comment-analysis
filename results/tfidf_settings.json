@@ -1,0 +1,39 @@
+{
+  "model": "tfidf",
+  "family_weight": true,
+  "n_train": 180,
+  "n_dev": 60,
+  "n_train_families": 139,
+  "labels": "final labels",
+  "tried": [
+    {
+      "C": 0.1,
+      "stance": 0.5379,
+      "arguments": 0.4425,
+      "role_group": 0.6118,
+      "mean": 0.5307
+    },
+    {
+      "C": 1.0,
+      "stance": 0.4289,
+      "arguments": 0.438,
+      "role_group": 0.7204,
+      "mean": 0.5291
+    },
+    {
+      "C": 10.0,
+      "stance": 0.4483,
+      "arguments": 0.4194,
+      "role_group": 0.7282,
+      "mean": 0.532
+    },
+    {
+      "C": 100.0,
+      "stance": 0.4483,
+      "arguments": 0.4391,
+      "role_group": 0.7282,
+      "mean": 0.5385
+    }
+  ],
+  "C": 100.0
+}

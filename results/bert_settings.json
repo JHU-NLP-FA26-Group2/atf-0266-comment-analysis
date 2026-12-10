@@ -1,0 +1,40 @@
+{
+  "model": "bert",
+  "family_weight": true,
+  "n_train": 180,
+  "n_dev": 60,
+  "n_train_families": 139,
+  "labels": "final labels",
+  "encoder": "bert-base-uncased",
+  "tried": [
+    {
+      "C": 0.1,
+      "stance": 0.5659,
+      "arguments": 0.5011,
+      "role_group": 0.5611,
+      "mean": 0.5427
+    },
+    {
+      "C": 1.0,
+      "stance": 0.5206,
+      "arguments": 0.525,
+      "role_group": 0.5749,
+      "mean": 0.5402
+    },
+    {
+      "C": 10.0,
+      "stance": 0.6426,
+      "arguments": 0.4949,
+      "role_group": 0.6012,
+      "mean": 0.5796
+    },
+    {
+      "C": 100.0,
+      "stance": 0.6185,
+      "arguments": 0.4421,
+      "role_group": 0.5951,
+      "mean": 0.5519
+    }
+  ],
+  "C": 10.0
+}

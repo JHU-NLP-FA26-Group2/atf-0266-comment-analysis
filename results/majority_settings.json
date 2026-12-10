@@ -1,0 +1,8 @@
+{
+  "model": "majority",
+  "family_weight": true,
+  "n_train": 180,
+  "n_dev": 60,
+  "n_train_families": 139,
+  "labels": "final labels"
+}
