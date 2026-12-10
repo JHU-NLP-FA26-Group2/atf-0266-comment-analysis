@@ -15,14 +15,17 @@ def family(name, copies, extra):
 
 
 @pytest.fixture(scope="module")
-def assignments(tmp_path_factory):
-    """Run the sampler on 600 ordinary comments plus a big family, two small ones and one of identical copies."""
+def out_dir(tmp_path_factory):
+    """Run the sampler on 600 ordinary comments plus a big family, three small ones and one of identical copies.
+
+    The family named late has its other wordings first and its identical copies last."""
     tmp = tmp_path_factory.mktemp("variants")
     rng = random.Random(5)
     vocab = [f"w{i}" for i in range(400)]
     texts = {f"c{i}": " ".join(rng.sample(vocab, 30)) for i in range(600)}
     for name, copies, extra in (("big", 20, 120), ("smallx", 6, 4), ("smally", 6, 3), ("same", 8, 0)):
         texts.update({f"{name}_{i}": t for i, t in enumerate(family(name, copies, extra))})
+    texts.update({f"late_{i}": t for i, t in enumerate(reversed(family("late", 6, 3)))})
     with open(tmp / "comments.jsonl", "w", encoding="utf-8") as fh, open(tmp / "frozen.jsonl", "w", encoding="utf-8") as fz:
         for cid, text in texts.items():
             fh.write(json.dumps({"id": cid, "comment": text, "organization": None}) + "\n")
@@ -31,7 +34,13 @@ def assignments(tmp_path_factory):
     mp.setattr("sys.argv", ["x", str(tmp / "comments.jsonl"), str(tmp / "out"), "--frozen", str(tmp / "frozen.jsonl")])
     sel.main()
     mp.undo()
-    with open(tmp / "out" / "assignments.csv", newline="", encoding="utf-8") as fh:
+    return tmp / "out"
+
+
+@pytest.fixture(scope="module")
+def assignments(out_dir):
+    """The rows of assignments.csv from that run."""
+    with open(out_dir / "assignments.csv", newline="", encoding="utf-8") as fh:
         return list(csv.DictReader(fh))
 
 
@@ -47,7 +56,17 @@ def drawn(assignments):
 def test_big_family_gives_ten_small_families_two_and_identical_copies_none(assignments):
     """The 120-wording family gives 10 variants, the 4- and 3-wording ones give 2 each, and identical copies give none."""
     counts = {name: len(rows) for name, rows in drawn(assignments).items()}
-    assert counts == {"big": sel.VARIANTS_BIG, "smallx": sel.VARIANTS_SMALL, "smally": sel.VARIANTS_SMALL}
+    assert counts == {"big": sel.VARIANTS_BIG, "smallx": sel.VARIANTS_SMALL, "smally": sel.VARIANTS_SMALL,
+                      "late": sel.VARIANTS_SMALL}
+
+
+def test_the_family_sheet_shows_the_wording_sent_most_often(out_dir):
+    """template_clusters.csv has one row per family with its 40-word base wording, the exact text sent most often,
+    also for the family whose first comment is another wording."""
+    with open(out_dir / "template_clusters.csv", newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    assert sorted(r["text"].split()[0] for r in rows) == ["big0", "late0", "same0", "smallx0", "smally0"]
+    assert all(len(r["text"].split()) == 40 for r in rows)
 
 
 def test_a_family_stays_in_one_split_and_a_big_family_is_never_test_or_pilot(assignments):

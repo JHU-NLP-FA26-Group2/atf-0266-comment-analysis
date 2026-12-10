@@ -185,12 +185,28 @@ def test_a_label_with_too_few_examples_is_left_at_its_usual_value():
     assert [("rights" in s) for s in pred["arguments"]] == [("rights" in s) for s in df["arguments"]]
 
 
-def run(kind, paths, out):
+def run(kind, paths, out, more=()):
     """Run the models command on a corpus and return the bytes of every file it wrote."""
     assignments, frozen, sheets = paths
     models.main([kind, "--out", str(out), "--sheets", str(sheets), "--assignments", str(assignments),
-                 "--frozen", str(frozen), "--boot", "50"])
+                 "--frozen", str(frozen), "--boot", "50", *more])
     return {p.name: p.read_bytes() for p in sorted(out.iterdir())}
+
+
+def test_a_final_label_file_replaces_the_primary_reads_for_train_and_dev_only(corpus, tmp_path):
+    """With a final label file, train and dev texts take its labels and its test rows never reach the models."""
+    final = tmp_path / "final_labels.csv"
+    rows = [{**r, "stance": "no discernible stance"} if r["comment_id"] == "train5" else r for r in corpus["rows"]]
+    with open(final, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, ["comment_id", "stance", *MULTI], extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+    labeled = dataset.load_training_labels(corpus["texts"], corpus["paths"][2], final)
+    assert set(labeled["split"]) == {"train", "dev"} and len(labeled) == SIZES["train"] + SIZES["dev"]
+    assert labeled.set_index("comment_id").loc["train5", "stance"] == "no discernible stance"
+    files = run("tfidf", corpus["paths"], tmp_path / "out", ["--labels", str(final)])
+    settings = json.loads(files["tfidf_settings.json"])
+    assert settings["labels"] == "final labels" and settings["n_train"] == SIZES["train"]
 
 
 def test_the_command_writes_files_scoring_reads_and_never_uses_the_test_labels(corpus, tmp_path, capsys):

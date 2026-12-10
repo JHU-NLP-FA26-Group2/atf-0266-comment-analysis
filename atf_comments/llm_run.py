@@ -13,10 +13,13 @@ every text gets scored.
 No model is fixed in the code. --model names it, --url points the run at another provider or
 a local server that takes OpenAI-style chat requests, and --key-env names the variable that
 holds its key. The key is read from OPENAI_API_KEY in the environment unless --key-env says
-otherwise, and it is never written anywhere.
+otherwise, and it is never written anywhere. Each run also writes a small record next to its
+predictions: the model asked for, the model name the API answered with, the date, the prompt
+and the token counts.
 """
 import argparse
 import csv
+import datetime
 import hashlib
 import json
 import logging
@@ -29,7 +32,8 @@ from collections import Counter
 
 from . import dataset
 from .labels import FIELDS, NONE_DISCLOSED
-from .llm_prompt import EXAMPLES, RESPONSE_FORMAT, SYSTEM_PROMPT, USER_TEMPLATE, build_messages, parse_response, to_prediction_row
+from .llm_prompt import (EXAMPLES, PROMPT_VERSION, RESPONSE_FORMAT, SYSTEM_PROMPT, USER_TEMPLATE, build_messages, parse_response,
+                         to_prediction_row)
 from .redact import redact
 
 log = logging.getLogger(__name__)
@@ -52,8 +56,9 @@ def prompt_id(examples=None):
 def openai_client(model, temperature=None, url=URL, waits=(2, 8, 30), key_env=KEY_ENV):
     """complete(messages) -> the response text, from an OpenAI-style chat completions API.
 
-    complete.usage adds up the tokens the API reports. Temperature is only sent if given, since
-    some models accept nothing but their default. key_env is the environment variable with the key.
+    complete.usage adds up the tokens the API reports, and complete.served counts the model name it
+    answers with, which can be a dated version of the one asked for. Temperature is only sent if given,
+    since some models accept nothing but their default. key_env is the environment variable with the key.
     """
     if not os.environ.get(key_env):
         raise SystemExit(f"put the API key in the {key_env} environment variable first")
@@ -77,11 +82,36 @@ def openai_client(model, temperature=None, url=URL, waits=(2, 8, 30), key_env=KE
                 e.close()
                 log.warning("API answered %s, waiting %ss", e.code, wait)
                 time.sleep(wait)
-        complete.usage.update({k: v for k, v in (out.get("usage") or {}).items() if isinstance(v, int)})
+        usage = out.get("usage") or {}
+        complete.usage.update({k: v for k, v in usage.items() if isinstance(v, int)})
+        for group, detail in usage.items():  # cached and reasoning tokens come one level down
+            if isinstance(detail, dict):
+                complete.usage.update({f"{group}.{k}": v for k, v in detail.items() if isinstance(v, int)})
+        complete.served.update([str(out.get("model") or "not reported")])
         return out["choices"][0]["message"]["content"]
 
-    complete.usage = Counter()
+    complete.usage, complete.served = Counter(), Counter()
     return complete
+
+
+def write_run_record(path, facts, answered_by, tokens):
+    """Save what a run used, next to its predictions: the model, the dates, the prompt and the token counts.
+
+    A rerun that finishes a stopped run adds its answers, tokens and date to the record that is already
+    there. A rerun that asked the API for nothing new leaves the record as it is.
+    """
+    if not answered_by:
+        return
+    answered_by, tokens, dates = Counter(answered_by), Counter(tokens), set(facts["dates"])
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            before = json.load(fh)
+        if (before.get("model"), before.get("prompt_id")) == (facts["model"], facts["prompt_id"]):
+            answered_by.update(before.get("answered_by", {}))
+            tokens.update(before.get("tokens", {}))
+            dates.update(before.get("dates", []))
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump({**facts, "dates": sorted(dates), "answered_by": dict(answered_by), "tokens": dict(tokens)}, fh, indent=2)
 
 
 def sent_id(text):
@@ -160,6 +190,10 @@ def main(argv=None):
     flagged = sum(bool(r["problems"]) for r in rows)
     log.info("wrote %d predictions to %s: %d unreadable, %d with quote or note problems, tokens %s",
              len(rows), path, len(unread), flagged - len(unread), dict(complete.usage))
+    facts = {"model": args.model, "part": part, "dates": [datetime.date.today().isoformat()], "prompt_id": prompt_id(),
+             "prompt_version": PROMPT_VERSION, "few_shot_examples": len(EXAMPLES), "temperature": args.temperature,
+             "texts": len(rows), "unreadable": len(unread), "with_quote_or_note_problems": flagged - len(unread)}
+    write_run_record(dataset.prediction_file(args.out, f"{name}_{part}_run.json"), facts, complete.served, complete.usage)
 
 
 if __name__ == "__main__":

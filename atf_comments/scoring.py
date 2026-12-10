@@ -2,8 +2,8 @@
 
 Each distinct text counts once. Macro F1 averages over the labels present in the gold or the predictions.
 Stance, arguments and the dealer / other role / no role grouping get the headline numbers; the role and
-demographic buckets get per-label scores. Intervals are 95% percentile bootstraps over template families
-(the cluster column of assignments.csv).
+demographic buckets get per-label scores, and so do the SAFETY and LEGAL rollups of the argument labels.
+Intervals are 95% percentile bootstraps over template families (the cluster column of assignments.csv).
 
     python -m atf_comments.scoring --gold FINAL_TEST_LABELS.csv --pred PREDICTIONS.csv --split test"""
 import argparse
@@ -16,7 +16,7 @@ import pandas as pd
 from sklearn.metrics import confusion_matrix, f1_score, precision_recall_fscore_support
 from sklearn.preprocessing import MultiLabelBinarizer
 
-from .labels import ARGUMENTS, BUCKETS, MULTI, ROLE_GROUPS, STANCES, load_assignments, load_labels
+from .labels import ARGUMENTS, BUCKETS, MULTI, ROLE_GROUPS, ROLLUPS, STANCES, load_assignments, load_labels
 
 log = logging.getLogger(__name__)
 
@@ -54,6 +54,11 @@ def multi_label_scores(true_sets, pred_sets, labels):
                             "f1": _clean(f[i]), "support": int(s[i])}
                       for i, lab in enumerate(labels)},
     }
+
+
+def rollup_sets(argument_sets):
+    """For each text, the rollups it has. A text has a rollup when it has any of that rollup's argument labels."""
+    return [frozenset(name for name, parts in ROLLUPS.items() if set(parts) & set(labels)) for labels in argument_sets]
 
 
 def label_counts(df):
@@ -156,6 +161,7 @@ def score(gold, pred, n_boot=2000, seed=0):
         "n_texts": len(m),
         "stance": single_label_scores(m["stance"], m["stance_pred"], STANCES),
         "arguments": multi_label_scores(m["arguments"], m["arguments_pred"], ARGUMENTS),
+        "rollups": multi_label_scores(rollup_sets(m["arguments"]), rollup_sets(m["arguments_pred"]), list(ROLLUPS)),
         "role_group": single_label_scores(m["role_group"], m["role_group_pred"], ROLE_GROUPS),
         **{field: multi_label_scores(m[field], m[f"{field}_pred"], labels) for field, labels in BUCKETS.items()},
         "label_counts": {"gold": label_counts(m[cols]), "pred": label_counts(pred_side)},
@@ -190,7 +196,7 @@ def _print_summary(res):
         for k, v in res["bootstrap"]["metrics"].items():
             lo, hi = v["ci95"]
             print(f"  {k:22s} {_fmt(v['estimate'])}  95% CI {_fmt(lo)} to {_fmt(hi)}")
-    for task in ["stance", "arguments", "role_group", *BUCKETS]:
+    for task in ["stance", "arguments", "rollups", "role_group", *BUCKETS]:
         print(f"\n{task}")
         for lab, d in res[task]["per_label"].items():
             print(f"  {lab:32s} P {_fmt(d['precision'])}  R {_fmt(d['recall'])}  "

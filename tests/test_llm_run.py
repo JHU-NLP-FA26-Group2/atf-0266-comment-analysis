@@ -86,7 +86,8 @@ def test_the_request_carries_the_output_format_and_waits_when_the_api_is_busy(mo
         sent.append(request)
         if len(sent) == 1:
             raise llm_run.urllib.error.HTTPError(request.full_url, 429, "busy", {}, io.BytesIO())
-        reply = {"choices": [{"message": {"content": "{}"}}], "usage": {"prompt_tokens": 7, "completion_tokens": 2}}
+        reply = {"choices": [{"message": {"content": "{}"}}], "model": "some-model-dated",
+                 "usage": {"prompt_tokens": 7, "completion_tokens": 2, "prompt_tokens_details": {"cached_tokens": 5}}}
         return io.BytesIO(json.dumps(reply).encode())
 
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
@@ -97,7 +98,23 @@ def test_the_request_carries_the_output_format_and_waits_when_the_api_is_busy(mo
     body = json.loads(sent[-1].data)
     assert body == {"model": "some-model", "response_format": RESPONSE_FORMAT, "messages": [{"role": "user", "content": "hi"}]}
     assert sent[-1].get_header("Authorization") == "Bearer test-key" and naps == [2]
-    assert dict(complete.usage) == {"prompt_tokens": 7, "completion_tokens": 2}
+    assert dict(complete.usage) == {"prompt_tokens": 7, "completion_tokens": 2, "prompt_tokens_details.cached_tokens": 5}
+    assert dict(complete.served) == {"some-model-dated": 1}  # the name the API answered with
+
+
+def test_the_run_record_adds_up_over_a_resumed_run_and_a_cached_rerun_leaves_it(tmp_path):
+    """The record keeps the model, prompt and counts. A second run with new answers adds its tokens, answers and
+    date. A rerun that asked for nothing new changes nothing, and another prompt starts the record over."""
+    path = tmp_path / "run.json"
+    facts = {"model": "m", "prompt_id": "abc", "dates": ["2026-01-01"], "texts": 3}
+    llm_run.write_run_record(path, facts, {"m-dated": 2}, {"prompt_tokens": 10})
+    llm_run.write_run_record(path, {**facts, "dates": ["2026-01-02"]}, {"m-dated": 1}, {"prompt_tokens": 4})
+    llm_run.write_run_record(path, {**facts, "dates": ["2026-01-03"]}, {}, {})
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    assert saved["answered_by"] == {"m-dated": 3} and saved["tokens"] == {"prompt_tokens": 14}
+    assert saved["dates"] == ["2026-01-01", "2026-01-02"] and saved["texts"] == 3
+    llm_run.write_run_record(path, {**facts, "prompt_id": "xyz", "dates": ["2026-01-04"]}, {"m-dated": 1}, {"prompt_tokens": 1})
+    assert json.loads(path.read_text(encoding="utf-8"))["tokens"] == {"prompt_tokens": 1}
 
 
 def test_another_model_is_a_name_an_address_and_the_variable_with_its_key(monkeypatch):

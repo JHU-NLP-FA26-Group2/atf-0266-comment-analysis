@@ -16,6 +16,7 @@ picks one, so another model can be added or swapped in without touching the rest
     python -m atf_comments.models majority --out data/predictions
     python -m atf_comments.models tfidf --out data/predictions
     python -m atf_comments.models bert --out data/predictions
+    python -m atf_comments.models tfidf --labels data/final_labels.csv    # train on the final labels
 """
 import argparse
 import json
@@ -188,6 +189,8 @@ def main(argv=None):
     ap.add_argument("--out", default=dataset.PREDICTIONS, help=f"folder for the outputs (default {dataset.PREDICTIONS})")
     ap.add_argument("--sheets", nargs="+", default=dataset.SHEETS,
                     help=f"folders with the labeled sheets (default {' '.join(dataset.SHEETS)})")
+    ap.add_argument("--labels", help="final label file to take the train and dev labels from "
+                                     "(default: the primary reads in the sheets)")
     ap.add_argument("--assignments", default=dataset.ASSIGNMENTS)
     ap.add_argument("--frozen", default=dataset.FROZEN)
     ap.add_argument("--each-text", action="store_true", help="count every labeled text once instead of every family once")
@@ -200,13 +203,14 @@ def main(argv=None):
         return dataset.prediction_file(args.out, f"{args.kind}_{name}")
 
     texts = dataset.load_texts(args.assignments, args.frozen)
-    labeled = dataset.load_training_labels(texts, args.sheets)
+    labeled = dataset.load_training_labels(texts, args.sheets, args.labels)
     train, dev = (labeled[labeled["split"] == s].reset_index(drop=True) for s in dataset.FIT_SPLITS)
     if train.empty:
         raise SystemExit("no labeled train texts yet")
     weigh = not args.each_text
     settings = {"model": args.kind, "family_weight": weigh, "n_train": len(train), "n_dev": len(dev),
-                "n_train_families": int(train["cluster"].nunique())}
+                "n_train_families": int(train["cluster"].nunique()),
+                "labels": "final labels" if args.labels else "primary reads"}
     if hasattr(FEATURES[args.kind], "encoder"):
         settings["encoder"] = FEATURES[args.kind].encoder
     C = 1.0

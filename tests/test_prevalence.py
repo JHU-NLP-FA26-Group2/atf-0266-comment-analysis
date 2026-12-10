@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from atf_comments.prevalence import estimate
+from atf_comments.prevalence import estimate, load_family_labels
 
 COLUMNS = ["comment_id", "cluster", "cluster_size", "text_id", "kind", "stratum"]
 
@@ -74,6 +74,28 @@ def test_a_family_without_a_base_stance_is_refused():
     """A family with identical copies but no base stance raises an error."""
     with pytest.raises(ValueError, match="no base stance"):
         run(template("A", copies=10, others=0), [], {}, {"A": {"stance": None}})
+
+
+def test_a_family_missing_from_the_family_sheet_is_refused():
+    """A family with identical copies that the family sheet does not list raises the same error."""
+    with pytest.raises(ValueError, match="no base stance"):
+        run(template("A", copies=10, others=0), [], {}, {})
+
+
+def test_the_family_sheet_is_read_in_the_sampler_format_and_the_notebook_format(tmp_path):
+    """Family labels are keyed by cluster id from a cluster_id column or from comment_id family_<id>, and a row
+    that is not coded yet has no stance."""
+    labels = "stance,arguments,arguments_evidence,professional_roles,personal_roles,demographics,roles_evidence,notes"
+    coded, blank = "oppose,safety;access,,dealer,none disclosed,none disclosed,,", ",,,,,,,"
+    sampler = [f"cluster_id,cluster_size,text,{labels}", f"12,9,made-up text,{coded}", f"40,5,made-up text,{blank}"]
+    notebook = [f"comment_id,batch,role,text,{labels}", f"family_12,family,base,made-up text,{coded}",
+                f"family_40,family,base,made-up text,{blank}"]
+    (tmp_path / "sampler.csv").write_text("\n".join(sampler) + "\n", encoding="utf-8")
+    (tmp_path / "notebook.csv").write_text("\n".join(notebook) + "\n", encoding="utf-8")
+    a, b = load_family_labels(tmp_path / "sampler.csv"), load_family_labels(tmp_path / "notebook.csv")
+    assert a == b and set(a) == {"12", "40"}
+    assert a["12"]["stance"] == "oppose" and a["12"]["arguments"] == {"safety", "access"}
+    assert a["12"]["role_group"] == "dealer" and a["40"]["stance"] is None and a["40"]["role_group"] is None
 
 
 def test_a_multi_label_field_counts_a_text_in_every_label_it_has():

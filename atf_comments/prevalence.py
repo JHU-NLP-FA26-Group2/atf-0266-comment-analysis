@@ -2,7 +2,7 @@
 
 Three views (codebook section 7.2): every submission counts, every distinct text counts once, every
 template family counts once.
-- A template family is its base wording (identical copies, labeled once in template_clusters.csv) plus its
+- A template family is its base wording (identical copies, coded once in the family sheet) plus its
   non-identical members, estimated from the sampled variants. With no identical copies, from variants alone.
 - Other texts are estimated stratum by stratum from the sample.
 Texts under 15 words were never sampled; the share they could move is reported as bounds.
@@ -20,18 +20,24 @@ from .labels import MULTI, ROLE_GROUPS, STANCES, load_labels, parse_multi, parse
 log = logging.getLogger(__name__)
 
 SHEETS = "data/labeling_sheets"
+FAMILIES = "data/family_labels/labeler_family_base.csv"  # the coded base wording of each family with identical copies
 FIELDS = {"stance": STANCES, "role_group": ROLE_GROUPS, **MULTI}
 VIEWS = ("submissions", "texts", "families")
 
 
 def load_family_labels(path):
-    """The base label of each template family, keyed by cluster_id, in the same shape as load_labels rows."""
+    """The base label of each template family, keyed by cluster_id, in the same shape as load_labels rows.
+
+    The file is the sampler's template_clusters.csv (a cluster_id column), or the same families as a sheet
+    coded in the labeling notebook, where comment_id is family_<cluster_id>. A row not coded yet has no stance.
+    """
     out = {}
     for row in pd.read_csv(path, dtype=str, keep_default_na=False).to_dict("records"):
         rec = {"stance": parse_stance(row["stance"]),
                **{f: parse_multi(row[f], labels, f) for f, labels in MULTI.items()}}
-        rec["role_group"] = role_group(rec["professional_roles"], rec["personal_roles"])
-        out[row["cluster_id"]] = rec
+        rec["role_group"] = role_group(rec["professional_roles"], rec["personal_roles"]) if rec["stance"] else None
+        cluster = row["cluster_id"] if "cluster_id" in row else row["comment_id"].strip().removeprefix("family_")
+        out[cluster] = rec
     return out
 
 
@@ -57,7 +63,7 @@ def structure(pop, assign, labels, family_labels, field):
         texts = rows.groupby("text_id").size()
         picked = assign[(assign["stratum"] == "template_variant") & (assign["cluster"] == cluster)]
         identical = texts.max() > 1  # only identical copies make a base wording that is coded once
-        base = family_labels[cluster][field] if identical else None
+        base = family_labels.get(cluster, {}).get(field) if identical else None
         if identical and base is None:
             raise ValueError(f"template family {cluster} has no base {field} yet")
         if len(texts) > 1 and picked.empty:
@@ -127,8 +133,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--labels", required=True, help="final label file with one row per sampled comment_id")
     ap.add_argument("--field", default="stance", choices=list(FIELDS))
-    ap.add_argument("--sheets", default=SHEETS,
-                    help=f"folder with population.csv, assignments.csv and template_clusters.csv (default {SHEETS})")
+    ap.add_argument("--sheets", default=SHEETS, help=f"folder with population.csv and assignments.csv (default {SHEETS})")
+    ap.add_argument("--families", default=FAMILIES, help=f"the coded family sheet (default {FAMILIES})")
     ap.add_argument("--boot", type=int, default=1000)
     ap.add_argument("--out")
     args = ap.parse_args(argv)
@@ -138,8 +144,7 @@ def main(argv=None):
         return pd.read_csv(f"{args.sheets}/{name}", dtype=str, keep_default_na=False)
 
     pop, assign = read("population.csv"), read("assignments.csv")
-    res = estimate(pop, assign, load_labels(args.labels), load_family_labels(f"{args.sheets}/template_clusters.csv"),
-                   args.field, args.boot)
+    res = estimate(pop, assign, load_labels(args.labels), load_family_labels(args.families), args.field, args.boot)
     print(json.dumps(res, indent=2))
     if args.out:
         with open(args.out, "w", encoding="utf-8") as f:

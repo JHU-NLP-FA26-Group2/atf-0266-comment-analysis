@@ -7,7 +7,7 @@ from sklearn.metrics import f1_score
 
 from atf_comments import scoring
 from atf_comments.labels import ARGUMENTS, DEMOGRAPHICS, PERSONAL_ROLES, PROFESSIONAL_ROLES, STANCES, role_group
-from atf_comments.scoring import merge, multi_label_scores, score, single_label_scores
+from atf_comments.scoring import merge, multi_label_scores, rollup_sets, score, single_label_scores
 
 
 def frame(rows):
@@ -104,6 +104,19 @@ def test_bootstrap_estimates_match_sklearn_scores():
     assert est["arguments_micro_f1"] == res["arguments"]["micro_f1"]
     assert est["arguments_macro_f1"] == res["arguments"]["macro_f1"]
     assert est["role_group_macro_f1"] == res["role_group"]["macro_f1"]
+
+
+def test_rollups_count_any_of_their_argument_labels():
+    """A text has SAFETY with any of safety, screening, background checks or identity verification, and LEGAL
+    with rights or legal authority. A prediction with a different label of the same rollup still matches it."""
+    assert rollup_sets([{"screening", "access"}, {"rights"}, {"access"}, set()]) == [{"SAFETY"}, {"LEGAL"}, set(), set()]
+    pred = GOLD.copy()
+    pred["arguments"] = [frozenset(s) for s in (["background_checks"], ["safety"], ["access"], ["safety"], [], ["rights"])]
+    res = score(GOLD, pred, n_boot=0)["rollups"]
+    # gold SAFETY on t1, t2, t4, t5 and LEGAL on t3; predicted SAFETY on t1, t2, t4 and LEGAL on t6
+    assert res["per_label"]["SAFETY"] == {"precision": 1.0, "recall": 0.75, "f1": 0.8571, "support": 4}
+    assert res["per_label"]["LEGAL"] == {"precision": 0.0, "recall": 0.0, "f1": 0.0, "support": 1}
+    assert score(GOLD, GOLD.copy(), n_boot=0)["rollups"]["macro_f1"] == 1.0
 
 
 def test_texts_without_a_cluster_are_resampled_alone():

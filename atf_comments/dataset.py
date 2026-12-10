@@ -2,15 +2,15 @@
 
 Every model reads the frozen text (data/frozen_text.jsonl), the text the coders see, never the
 raw comment body. Training labels are the primary reads in the finished sheets (data/pilot_originals
-and data/main_labels) for train and dev texts whose stance is filled in. Test labels are never read
-here; the final test labels only go to scoring.py. Model outputs get their own folder, away from the
-labeling sheets.
+and data/main_labels) for train and dev texts whose stance is filled in, or the same texts' rows of a
+final label file once adjudication.py has written one. Test labels are never used here; the final test
+labels only go to scoring.py. Model outputs get their own folder, away from the labeling sheets.
 """
 import json
 import logging
 from pathlib import Path
 
-from .labels import FINISHED_SHEETS, MULTI, load_assignments, load_sheets
+from .labels import FINISHED_SHEETS, MULTI, load_assignments, load_labels, load_sheets
 
 log = logging.getLogger(__name__)
 
@@ -35,17 +35,23 @@ def load_texts(assignments=ASSIGNMENTS, frozen=FROZEN):
     return df.assign(text=df["comment_id"].map(text)).reset_index(drop=True)
 
 
-def load_training_labels(texts, sheets=SHEETS):
-    """The labeled train and dev texts: each text's primary read next to its family, split and text.
+def load_training_labels(texts, sheets=SHEETS, final=None):
+    """The labeled train and dev texts: each text's labels next to its family, split and text.
 
-    Second reads are left out, and so is every test text, labeled or not.
+    The labels are the primary reads in the sheets. With a final label file (final) they are that file's rows,
+    which hold the logged decision wherever two reads of a text differed. Second reads are left out, and so is
+    every test text, labeled or not: the test rows of a final label file are dropped before anything uses them.
     """
-    rated = load_sheets(sheets)
-    rated = rated[(rated["role"] == "primary") & rated["stance"].notna()]
+    fit = texts[texts["split"].isin(FIT_SPLITS)]
+    if final:
+        rated = load_labels(final)
+        rated = rated[rated["comment_id"].isin(fit["comment_id"]) & rated["stance"].notna()]
+    else:
+        rated = load_sheets(sheets)
+        rated = rated[(rated["role"] == "primary") & rated["stance"].notna()]
     twice = sorted(rated.loc[rated["comment_id"].duplicated(), "comment_id"])
     if twice:
         raise ValueError(f"texts with two primary reads: {twice[:10]}")
-    fit = texts[texts["split"].isin(FIT_SPLITS)]
     df = fit.merge(rated[["comment_id", "stance", *MULTI, "role_group"]], on="comment_id").reset_index(drop=True)
     log.info("labeled so far: %s", {s: int((df["split"] == s).sum()) for s in FIT_SPLITS})
     return df

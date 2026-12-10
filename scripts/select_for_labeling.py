@@ -291,9 +291,10 @@ def main():
     by_family = defaultdict(lambda: defaultdict(list))
     for r in templates:
         by_family[r["cluster"]][r["text"]].append(r)
-    bundles = []
+    bundles, base_rows = [], []
     for texts in by_family.values():
         base = max(texts, key=lambda t: (len(texts[t]), t))
+        base_rows.append(texts[base][0])
         wordings = sorted((t for t in texts if t != base), key=lambda t: texts[t][0]["comment_id"])
         take = VARIANTS_BIG if len(wordings) > BIG_FAMILY else VARIANTS_SMALL
         bundle = [texts[t][0] for t in rng.sample(wordings, min(take, len(wordings)))]
@@ -384,11 +385,9 @@ def main():
               ["comment_id", "cluster", "cluster_size", "stratum", "rare_hits", "organization", "split", "pilot",
                "primary", "primary_batch", "second", "second_batch", "weight", "family_texts"])
 
-    seen, template_rows = set(), []
-    for r in sorted(templates, key=lambda x: -x["cluster_size"]):
-        if r["cluster"] not in seen:
-            seen.add(r["cluster"])
-            template_rows.append({**r, "cluster_id": r["cluster"]})
+    # One row per template family, showing its base wording: the exact text sent most often. That is the text
+    # the family's base label stands for in prevalence.py, so it is the one a person has to read.
+    template_rows = [{**r, "cluster_id": r["cluster"]} for r in sorted(base_rows, key=lambda x: -x["cluster_size"])]
     write_csv(os.path.join(args.out_dir, "template_clusters.csv"), template_rows,
               ["cluster_id", "cluster_size", "text"] + LABEL_COLUMNS)
     stratum_of = {r["cluster"]: r["stratum"] for r in pool}

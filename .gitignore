@@ -8,6 +8,7 @@
 !/data/pilot_originals/
 !/data/main_labels/
 !/data/adjudication/
+!/data/family_labels/
 
 .venv/
 .env
